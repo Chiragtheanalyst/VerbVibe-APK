@@ -6087,6 +6087,66 @@ const [playerName, setPlayerName] = useState(() => {
         setTimeout(init, 1800);
       }, false);
     })();
+
+    // ========================================================
+    // GOOGLE PLAY IN-APP UPDATES (FLEXIBLE BACKGROUND UPDATE)
+    // ========================================================
+    (function () {
+      let stateListenerAttached = false;
+
+      function getAppUpdatePlugin() {
+        return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AppUpdate
+          ? window.Capacitor.Plugins.AppUpdate
+          : null;
+      }
+
+      async function checkForPlayUpdate() {
+        const AppUpdate = getAppUpdatePlugin();
+        if (!AppUpdate) return;
+
+        try {
+          if (!stateListenerAttached && typeof AppUpdate.addListener === 'function') {
+            stateListenerAttached = true;
+            AppUpdate.addListener('onFlexibleUpdateStateChange', async function (state) {
+              // installStatus === 11 means DOWNLOADED and ready to install
+              if (state && state.installStatus === 11) {
+                try {
+                  await AppUpdate.completeFlexibleUpdate();
+                } catch (e) {}
+              }
+            });
+          }
+
+          const info = await AppUpdate.getAppUpdateInfo();
+          if (!info) return;
+
+          // If a flexible update finished downloading in the background, complete it now
+          if (info.installStatus === 11) {
+            await AppUpdate.completeFlexibleUpdate();
+            return;
+          }
+
+          // updateAvailability === 2 (UPDATE_AVAILABLE) and flexible update is allowed
+          if (info.updateAvailability === 2 && info.flexibleUpdateAllowed) {
+            await AppUpdate.startFlexibleUpdate();
+          }
+        } catch (e) {
+          // Safely ignore when running offline, in browser, or on non-Play-Store APKs
+        }
+      }
+
+      window.VerbVibeAppUpdate = { checkForPlayUpdate };
+
+      window.addEventListener('load', function () {
+        setTimeout(checkForPlayUpdate, 3200);
+      }, false);
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') {
+          checkForPlayUpdate();
+        }
+      }, false);
+    })();
   </script>
 </body>
 </html>
