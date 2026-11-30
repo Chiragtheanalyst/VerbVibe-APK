@@ -4098,38 +4098,56 @@
     // ENDLESS LEVEL & PRESTIGE RANK HELPER
     // ========================================================
     const getLevelDetails = (xp) => {
-      const XP_PER_LEVEL = 200;
-      const level = Math.floor(xp / XP_PER_LEVEL) + 1;
-      const currentLevelXp = xp % XP_PER_LEVEL;
-      const progressPercent = Math.round((currentLevelXp / XP_PER_LEVEL) * 100);
+      const RANK_TIERS = [
+        { minXp: 0,    nextCost: 200,  title: 'Rookie Learner',       badge: '🌱' },
+        { minXp: 200,  nextCost: 300,  title: 'Rising Striker',       badge: '⚔️' },
+        { minXp: 500,  nextCost: 500,  title: 'Action Master',        badge: '💎' },
+        { minXp: 1000, nextCost: 1000, title: 'VerbVibe Grandmaster', badge: '👑' },
+        { minXp: 2000, nextCost: 1500, title: 'Prestige Legend',      badge: '⚡' },
+        { minXp: 3500, nextCost: 2000, title: 'Immortal Linguist',    badge: '🔥' },
+        { minXp: 5500, nextCost: 2500, title: 'Mythic Verb Deity',    badge: '🌌' }
+      ];
 
-      // Dynamic Rank Titles based on total XP milestones
-      let rankTitle = 'Rookie Learner';
-      let rankBadge = '🌱';
-      if (xp >= 5000) {
-        rankTitle = 'Mythic Verb Deity';
-        rankBadge = '🌌';
-      } else if (xp >= 3500) {
-        rankTitle = 'Immortal Linguist';
-        rankBadge = '🔥';
-      } else if (xp >= 2000) {
-        rankTitle = 'Prestige Legend';
-        rankBadge = '⚡';
-      } else if (xp >= 1000) {
-        rankTitle = 'VerbVibe Grandmaster';
-        rankBadge = '👑';
-      } else if (xp >= 500) {
-        rankTitle = 'Action Master';
-        rankBadge = '💎';
-      } else if (xp >= 200) {
-        rankTitle = 'Rising Striker';
-        rankBadge = '⚔️';
+      let level = 1;
+      let rankTitle = RANK_TIERS[0].title;
+      let rankBadge = RANK_TIERS[0].badge;
+      let currentLevelXp = xp;
+      let nextLevelXp = RANK_TIERS[0].nextCost;
+
+      if (xp < 5500) {
+        for (let i = RANK_TIERS.length - 2; i >= 0; i--) {
+          if (xp >= RANK_TIERS[i].minXp) {
+            level = i + 1;
+            rankTitle = RANK_TIERS[i].title;
+            rankBadge = RANK_TIERS[i].badge;
+            currentLevelXp = xp - RANK_TIERS[i].minXp;
+            nextLevelXp = RANK_TIERS[i].nextCost;
+            break;
+          }
+        }
+      } else {
+        // Prestige scaling beyond Rank 7: 2500, 3000, 3500, ...
+        rankTitle = RANK_TIERS[6].title;
+        rankBadge = RANK_TIERS[6].badge;
+        let rem = xp - 5500;
+        let stepCost = 2500;
+        let extraLevels = 0;
+        while (rem >= stepCost) {
+          rem -= stepCost;
+          extraLevels++;
+          stepCost += 500;
+        }
+        level = 7 + extraLevels;
+        currentLevelXp = rem;
+        nextLevelXp = stepCost;
       }
+
+      const progressPercent = Math.min(100, Math.round((currentLevelXp / nextLevelXp) * 100));
 
       return {
         level,
         currentLevelXp,
-        nextLevelXp: XP_PER_LEVEL,
+        nextLevelXp,
         progressPercent,
         rankTitle,
         rankBadge,
