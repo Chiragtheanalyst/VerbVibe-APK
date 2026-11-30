@@ -4367,7 +4367,7 @@
     // ========================================================
     // TAB 4: TROPHIES (IMPROVED NAME CARD & NO JUNIOR LEAGUE)
     // ========================================================
-    const TrophiesTab = ({ xp, streak, playerName, setPlayerName, trophyStats = {}, savedVerbIds = {}, vaultProgress = {} }) => {
+    const TrophiesTab = ({ xp, streak, playerName, setPlayerName, trophyStats = {}, savedVerbIds = {}, vaultProgress = {}, userDp = '', equippedRing = 'rusty_iron', onOpenProfileStore }) => {
       const [isEditingName, setIsEditingName] = useState(false);
       const [nameInput, setNameInput] = useState(playerName);
 
@@ -4434,23 +4434,33 @@
           {/* IMPROVED HIGH-END NAME CARD (CLEAN VISIBILITY & ZERO CLIPPING) */}
           <div className="p-4 rounded-2xl glass-card border border-white/10 relative shadow-xl">
             <div className="flex items-center gap-3.5">
-              {/* Avatar with Neon Cyber Rings */}
-              <div className="relative flex-shrink-0">
-                <div className={`w-16 h-16 rounded-full p-0.5 flex items-center justify-center ${
-                  levelInfo.isPrestige
-                    ? 'bg-gradient-to-tr from-arcade-cyan to-arcade-emerald shadow-sm'
-                    : 'bg-gradient-to-tr from-arcade-cyan via-arcade-purple to-arcade-pink shadow-sm'
-                }`}>
-                  <div className="w-full h-full rounded-full bg-arcade-space flex items-center justify-center text-2xl">
-                    {levelInfo.rankBadge}
-                  </div>
-                </div>
-                <div className={`absolute -bottom-1 -right-1 text-black text-[10px] font-black rounded-full px-1.5 py-0.5 shadow-md ${
-                  levelInfo.isPrestige ? 'bg-gradient-to-r from-amber-400 to-cyan-400' : 'bg-arcade-emerald'
-                }`}>
-                  LVL {levelInfo.level}
-                </div>
-              </div>
+              {/* Avatar with Custom DP & Forged/Flammable XP Ring */}
+              {(() => {
+                const activeRingObj = RING_CATALOG.find(r => r.id === equippedRing) || RING_CATALOG[0];
+                return (
+                  <button
+                    type="button"
+                    onClick={() => onOpenProfileStore && onOpenProfileStore()}
+                    className="relative flex-shrink-0 group active:scale-95 transition-transform focus:outline-none"
+                    title="Change DP or equip XP Ring"
+                  >
+                    <div className={`w-16 h-16 rounded-full p-[3px] flex items-center justify-center ${activeRingObj.ringClass}`}>
+                      <div className="w-full h-full rounded-full bg-arcade-space overflow-hidden flex items-center justify-center text-2xl border border-black/80">
+                        {userDp ? (
+                          <img src={userDp} alt={playerName} className="w-full h-full object-cover" />
+                        ) : (
+                          <span>{levelInfo.rankBadge}</span>
+                        )}
+                      </div>
+                    </div>
+                    <div className={`absolute -bottom-1 -right-1 text-black text-[10px] font-black rounded-full px-1.5 py-0.5 shadow-md ${
+                      levelInfo.isPrestige ? 'bg-gradient-to-r from-amber-400 to-cyan-400' : 'bg-arcade-emerald'
+                    }`}>
+                      LVL {levelInfo.level}
+                    </div>
+                  </button>
+                );
+              })()}
 
               {/* Player Info & Inline Edit Name */}
               <div className="flex-1 min-w-0">
@@ -5407,17 +5417,17 @@ const [playerName, setPlayerName] = useState(() => {
                   <Icon name={isMuted ? 'volumeX' : 'volume'} size={15}/>
                 </button>
 
-                {/* Profile DP + Equipped Ring (Opens Profile, Ring Store & Settings) */}
+                {/* Settings Gear */}
                 <button
                   onClick={() => {
                     sfx.playBlip(540);
                     setPreviewRingId(equippedRing);
                     setIsSettingsOpen(true);
                   }}
-                  className="relative rounded-full flex items-center justify-center active:scale-95 transition-transform"
-                  title="Profile, Ring Store & Settings"
+                  className="w-8 h-8 rounded-full glass-pill flex items-center justify-center text-slate-300 hover:text-white transition-all"
+                  title="Settings, Profile & Ring Armory"
                 >
-                  <UserDpAvatar dp={userDp} ringId={equippedRing} size="sm" fallbackName={playerName} />
+                  <Icon name="settings" size={15}/>
                 </button>
               </div>
             </header>
@@ -5483,6 +5493,13 @@ const [playerName, setPlayerName] = useState(() => {
                   trophyStats={trophyStats}
                   savedVerbIds={savedVerbIds} 
                   vaultProgress={vaultProgress}
+                  userDp={userDp}
+                  equippedRing={equippedRing}
+                  onOpenProfileStore={() => {
+                    sfx.playBlip(540);
+                    setPreviewRingId(equippedRing);
+                    setIsSettingsOpen(true);
+                  }}
                 />
               )}
             </main>
