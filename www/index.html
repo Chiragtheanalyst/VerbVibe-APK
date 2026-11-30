@@ -532,7 +532,7 @@
       for (const [id, entry] of Object.entries(map)) {
         if (!entry) continue;
         const t = entry.tenses || {};
-        if (entry.wordClicked && entry.sentenceClicked && t.past && t.continuous) {
+        if (entry.sentenceClicked) {
           unlocked.add(id);
         }
       }
