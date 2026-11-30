@@ -532,7 +532,7 @@
       for (const [id, entry] of Object.entries(map)) {
         if (!entry) continue;
         const t = entry.tenses || {};
-        if (entry.wordClicked && entry.sentenceClicked && t.present && t.past && t.continuous) {
+        if (entry.wordClicked && entry.sentenceClicked && t.past && t.continuous) {
           unlocked.add(id);
         }
       }
@@ -3256,7 +3256,7 @@
 
                   {/* Action 2: Sentence Karaoke */}
                   <button 
-                    onClick={() => speakSentenceWithHighlight(currentSentence)}
+                    onClick={() => { if (verbItem && verbItem.id) vvRecordReelInteraction(verbItem.id, 'sentence'); speakSentenceWithHighlight(currentSentence); }}
                     className="flex flex-col items-center gap-0.5 group active:scale-90 transition-transform"
                     title="Read Sentence Karaoke"
                   >
