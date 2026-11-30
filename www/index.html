@@ -273,50 +273,54 @@
       100% { transform: scale(2.8); opacity: 0; }
     }
   
-    /* BGMI / PUBG Inspired Circular Tactical & Mythic Frames */
-    @keyframes vvFrameSpinSlow {
+    /* VerbVibe Original Tactical & Mythic Circular Frames */
+    @keyframes vvFrameOrbit {
       0% { transform: rotate(0deg); }
       100% { transform: rotate(360deg); }
     }
+    @keyframes vvFrameOrbitReverse {
+      0% { transform: rotate(360deg); }
+      100% { transform: rotate(0deg); }
+    }
     @keyframes vvEmberPulse {
       0%, 100% {
-        box-shadow: 0 0 8px 1px rgba(249, 115, 22, 0.65), 0 0 16px 2px rgba(220, 38, 38, 0.35), inset 0 0 5px rgba(251, 146, 60, 0.8);
+        box-shadow: 0 0 8px 1px rgba(249, 115, 22, 0.6), 0 0 16px 2px rgba(220, 38, 38, 0.35), inset 0 0 5px rgba(251, 146, 60, 0.8);
       }
       50% {
-        box-shadow: 0 0 14px 3px rgba(251, 146, 60, 0.95), 0 0 24px 5px rgba(220, 38, 38, 0.55), inset 0 0 8px rgba(254, 215, 170, 0.95);
+        box-shadow: 0 0 14px 3px rgba(251, 146, 60, 0.9), 0 0 24px 5px rgba(220, 38, 38, 0.55), inset 0 0 8px rgba(254, 215, 170, 0.95);
       }
     }
-    @keyframes vvConquerorAura {
+    @keyframes vvSolarAura {
       0%, 100% {
-        box-shadow: 0 0 10px 2px rgba(250, 204, 21, 0.7), 0 0 18px 4px rgba(245, 158, 11, 0.45);
+        box-shadow: 0 0 10px 2px rgba(250, 204, 21, 0.65), 0 0 18px 4px rgba(245, 158, 11, 0.4);
       }
       50% {
-        box-shadow: 0 0 16px 4px rgba(254, 240, 138, 0.95), 0 0 26px 6px rgba(234, 88, 12, 0.6);
+        box-shadow: 0 0 15px 3px rgba(254, 240, 138, 0.9), 0 0 24px 5px rgba(234, 88, 12, 0.55);
       }
     }
-    @keyframes vvMythicFlame {
+    @keyframes vvAetherFlame {
       0%, 100% {
-        box-shadow: 0 -2px 12px 2px rgba(250, 204, 21, 0.85), 0 0 18px 4px rgba(236, 72, 153, 0.7), 0 0 26px 6px rgba(56, 189, 248, 0.5);
+        box-shadow: 0 -2px 12px 2px rgba(250, 204, 21, 0.8), 0 0 18px 4px rgba(236, 72, 153, 0.65), 0 0 26px 6px rgba(56, 189, 248, 0.45);
       }
       50% {
-        box-shadow: 0 -4px 16px 3px rgba(254, 240, 138, 0.95), 0 0 22px 5px rgba(239, 68, 68, 0.85), 0 0 30px 7px rgba(34, 211, 238, 0.65);
+        box-shadow: 0 -4px 16px 3px rgba(254, 240, 138, 0.95), 0 0 22px 5px rgba(239, 68, 68, 0.8), 0 0 30px 7px rgba(34, 211, 238, 0.6);
       }
     }
     .vv-ring-rusty {
-      background: conic-gradient(from 30deg, #475569 0%, #b45309 20%, #94a3b8 40%, #c2410c 62%, #64748b 82%, #475569 100%);
-      box-shadow: 0 0 8px rgba(180, 83, 9, 0.45), inset 0 0 3px rgba(255, 255, 255, 0.35);
+      background: conic-gradient(from 30deg, #475569 0%, #b45309 22%, #94a3b8 44%, #c2410c 66%, #64748b 86%, #475569 100%);
+      box-shadow: 0 0 8px rgba(180, 83, 9, 0.42), inset 0 0 3px rgba(255, 255, 255, 0.35);
     }
     .vv-ring-bronze {
       background: conic-gradient(from 135deg, #78350f 0%, #f59e0b 22%, #fef3c7 36%, #d97706 58%, #fbbf24 80%, #78350f 100%);
-      box-shadow: 0 0 11px rgba(245, 158, 11, 0.6), inset 0 0 4px rgba(254, 243, 199, 0.8);
+      box-shadow: 0 0 11px rgba(245, 158, 11, 0.58), inset 0 0 4px rgba(254, 243, 199, 0.8);
     }
     .vv-ring-steel {
       background: conic-gradient(from 210deg, #0369a1 0%, #38bdf8 22%, #f0f9ff 36%, #818cf8 58%, #22d3ee 80%, #0369a1 100%);
-      box-shadow: 0 0 13px rgba(56, 189, 248, 0.68), inset 0 0 4px rgba(240, 249, 255, 0.9);
+      box-shadow: 0 0 13px rgba(56, 189, 248, 0.65), inset 0 0 4px rgba(240, 249, 255, 0.9);
     }
     .vv-ring-gold {
       background: conic-gradient(from 45deg, #92400e 0%, #facc15 20%, #fef9c3 35%, #f59e0b 55%, #fde047 78%, #92400e 100%);
-      animation: vvConquerorAura 2.4s ease-in-out infinite;
+      animation: vvSolarAura 2.4s ease-in-out infinite;
     }
     .vv-ring-ember {
       background: conic-gradient(from 15deg, #7c2d12 0%, #f97316 20%, #fde047 34%, #ef4444 54%, #fb923c 76%, #7c2d12 100%);
@@ -324,7 +328,7 @@
     }
     .vv-ring-wildfire {
       background: conic-gradient(from 0deg, #dc2626 0%, #f97316 18%, #facc15 34%, #ec4899 54%, #38bdf8 74%, #fde047 88%, #dc2626 100%);
-      animation: vvMythicFlame 1.5s ease-in-out infinite;
+      animation: vvAetherFlame 1.5s ease-in-out infinite;
     }
   </style>
 </head>
@@ -336,18 +340,17 @@
     const { useState, useEffect, useRef, useMemo, useCallback } = React;
 
     const RING_CATALOG = [
-      { id: 'rusty_iron', name: 'Bronze Rim', cost: 0, tier: 'Starter', ringClass: 'vv-ring-rusty', accent: '#D97706', desc: 'Tactical copper-steel frame' },
-      { id: 'brushed_bronze', name: 'Gold Vanguard', cost: 1200, tier: 'Tier II', ringClass: 'vv-ring-bronze', accent: '#FBBF24', desc: 'Burnished gold crest bezel' },
-      { id: 'tempered_steel', name: 'Platinum Ace', cost: 2800, tier: 'Tier III', ringClass: 'vv-ring-steel', accent: '#38BDF8', desc: 'Diamond-cyan tactical rim' },
-      { id: 'sovereign_gold', name: 'Conqueror', cost: 5500, tier: 'Tier IV', ringClass: 'vv-ring-gold', accent: '#FACC15', desc: 'Radiant Conqueror crown ring' },
-      { id: 'ember_forge', name: 'Inferno', cost: 9500, tier: 'Mythic I', ringClass: 'vv-ring-ember', accent: '#F97316', desc: 'Molten ember tactical frame' },
-      { id: 'wildfire_crown', name: 'Mythic Aura', cost: 16000, tier: 'Mythic II', ringClass: 'vv-ring-wildfire', accent: '#EC4899', desc: 'Prismatic championship halo' }
+      { id: 'rusty_iron', name: 'Ironclad', cost: 0, tier: 'Starter', ringClass: 'vv-ring-rusty', accent: '#D97706', secondary: '#94A3B8', desc: 'Riveted copper-gunmetal bezel' },
+      { id: 'brushed_bronze', name: 'Amber Vanguard', cost: 1200, tier: 'Forged I', ringClass: 'vv-ring-bronze', accent: '#FBBF24', secondary: '#F59E0B', desc: 'Burnished gold winged crest' },
+      { id: 'tempered_steel', name: 'Volt Striker', cost: 2800, tier: 'Forged II', ringClass: 'vv-ring-steel', accent: '#38BDF8', secondary: '#818CF8', desc: 'Electric cyan split-arc frame' },
+      { id: 'sovereign_gold', name: 'Solar Sovereign', cost: 5500, tier: 'Masterwork', ringClass: 'vv-ring-gold', accent: '#FACC15', secondary: '#FEF08A', desc: 'Radiant 24K sunburst crown' },
+      { id: 'ember_forge', name: 'Inferno Core', cost: 9500, tier: 'Flammable I', ringClass: 'vv-ring-ember', accent: '#F97316', secondary: '#EF4444', desc: 'Molten obsidian flame bezel' },
+      { id: 'wildfire_crown', name: 'Aether Mythic', cost: 16000, tier: 'Flammable II', ringClass: 'vv-ring-wildfire', accent: '#EC4899', secondary: '#38BDF8', desc: 'Prismatic orbital halo crown' }
     ];
 
-    const BgmiCircularFrame = ({ dp, ringId = 'rusty_iron', px = 64, fallbackContent }) => {
+    const VerbVibeCircularFrame = ({ dp, ringId = 'rusty_iron', px = 64, fallbackContent }) => {
       const ring = RING_CATALOG.find(r => r.id === ringId) || RING_CATALOG[0];
       const pad = px >= 72 ? 4 : px >= 56 ? 3.5 : 3;
-      const isMythic = ['sovereign_gold', 'ember_forge', 'wildfire_crown'].includes(ring.id);
 
       return (
         <div
@@ -403,48 +406,83 @@
             </div>
           </div>
 
-          {/* BGMI / PUBG Cardinal Frame Wing Notches & Top Crown Accent */}
+          {/* Bespoke VerbVibe Frame Ornamentation per Tier */}
           <svg
             viewBox="0 0 100 100"
             style={{
               position: 'absolute',
-              inset: '-3px',
-              width: 'calc(100% + 6px)',
-              height: 'calc(100% + 6px)',
-              pointerEvents: 'none'
+              inset: '-4px',
+              width: 'calc(100% + 8px)',
+              height: 'calc(100% + 8px)',
+              pointerEvents: 'none',
+              overflow: 'visible'
             }}
           >
-            {/* Top Crown Diamond */}
-            <polygon
-              points="50,1 55,7 50,11 45,7"
-              fill={ring.accent}
-              stroke="#090d16"
-              strokeWidth="1.2"
-            />
-            {/* Left & Right Tactical Wing Chevrons */}
-            <polygon
-              points="1,50 7,44 9,50 7,56"
-              fill={ring.accent}
-              stroke="#090d16"
-              strokeWidth="1.2"
-            />
-            <polygon
-              points="99,50 93,44 91,50 93,56"
-              fill={ring.accent}
-              stroke="#090d16"
-              strokeWidth="1.2"
-            />
-            {isMythic && (
-              <circle
-                cx="50"
-                cy="50"
-                r="47"
-                fill="none"
-                stroke={ring.accent}
-                strokeWidth="1.2"
-                strokeDasharray="10 6"
-                opacity="0.75"
-              />
+            {/* Inner Precision Hairline Ring */}
+            <circle cx="50" cy="50" r="45.5" fill="none" stroke={ring.accent} strokeWidth="0.9" opacity="0.7" />
+
+            {/* Tier 1: Ironclad - 4 Cardinal Rivet Plates */}
+            {ring.id === 'rusty_iron' && (
+              <g fill={ring.accent} stroke="#090d16" strokeWidth="1.2">
+                <rect x="47" y="1" width="6" height="5" rx="1" />
+                <rect x="47" y="94" width="6" height="5" rx="1" />
+                <rect x="1" y="47" width="5" height="6" rx="1" />
+                <rect x="94" y="47" width="5" height="6" rx="1" />
+              </g>
+            )}
+
+            {/* Tier 2: Amber Vanguard - Side Wing Fins + Top Crest */}
+            {ring.id === 'brushed_bronze' && (
+              <g fill={ring.accent} stroke="#090d16" strokeWidth="1.2">
+                <polygon points="50,0 56,6 50,10 44,6" />
+                <polygon points="0,50 7,42 9,50 7,58" />
+                <polygon points="100,50 93,42 91,50 93,58" />
+                <polygon points="50,99 54,94 46,94" />
+              </g>
+            )}
+
+            {/* Tier 3: Volt Striker - Dual Split Energy Arcs + Lightning Chevrons */}
+            {ring.id === 'tempered_steel' && (
+              <g>
+                <path d="M 16 20 A 46 46 0 0 1 84 20" fill="none" stroke={ring.accent} strokeWidth="2.2" strokeLinecap="round" />
+                <path d="M 84 80 A 46 46 0 0 1 16 80" fill="none" stroke={ring.secondary} strokeWidth="2.2" strokeLinecap="round" />
+                <polygon points="0,50 8,43 6,50 8,57" fill={ring.accent} stroke="#090d16" strokeWidth="1" />
+                <polygon points="100,50 92,43 94,50 92,57" fill={ring.accent} stroke="#090d16" strokeWidth="1" />
+              </g>
+            )}
+
+            {/* Tier 4: Solar Sovereign - 3-Point Royal Crown + Sunburst Bezel */}
+            {ring.id === 'sovereign_gold' && (
+              <g>
+                <circle cx="50" cy="50" r="47.5" fill="none" stroke={ring.accent} strokeWidth="1.4" strokeDasharray="14 6" />
+                <polygon points="50,-2 54,5 59,1 57,9 43,9 41,1 46,5" fill={ring.accent} stroke="#090d16" strokeWidth="1.1" />
+                <polygon points="0,50 7,43 9,50 7,57" fill={ring.secondary} stroke="#090d16" strokeWidth="1.1" />
+                <polygon points="100,50 93,43 91,50 93,57" fill={ring.secondary} stroke="#090d16" strokeWidth="1.1" />
+              </g>
+            )}
+
+            {/* Tier 5: Inferno Core - Forged Flame Spikes + Glowing Magma Ring */}
+            {ring.id === 'ember_forge' && (
+              <g>
+                <circle cx="50" cy="50" r="47.5" fill="none" stroke={ring.secondary} strokeWidth="1.6" strokeDasharray="8 5" />
+                <polygon points="50,-3 55,6 50,10 45,6" fill={ring.accent} stroke="#090d16" strokeWidth="1.1" />
+                <polygon points="14,14 21,17 17,22" fill={ring.accent} />
+                <polygon points="86,14 83,22 79,17" fill={ring.accent} />
+                <polygon points="-1,50 8,42 10,50 8,58" fill={ring.secondary} stroke="#090d16" strokeWidth="1.1" />
+                <polygon points="101,50 92,42 90,50 92,58" fill={ring.secondary} stroke="#090d16" strokeWidth="1.1" />
+              </g>
+            )}
+
+            {/* Tier 6: Aether Mythic - Twin Orbital Halo Rings + Astral Crest */}
+            {ring.id === 'wildfire_crown' && (
+              <g>
+                <circle cx="50" cy="50" r="48" fill="none" stroke={ring.accent} strokeWidth="1.5" strokeDasharray="18 7" />
+                <circle cx="50" cy="50" r="44.5" fill="none" stroke={ring.secondary} strokeWidth="1.2" strokeDasharray="10 8" />
+                <polygon points="50,-3 55,5 61,1 58,9 42,9 39,1 45,5" fill="#FACC15" stroke="#090d16" strokeWidth="1.1" />
+                <polygon points="-2,50 7,41 10,50 7,59" fill={ring.accent} stroke="#090d16" strokeWidth="1.1" />
+                <polygon points="102,50 93,41 90,50 93,59" fill={ring.secondary} stroke="#090d16" strokeWidth="1.1" />
+                <polygon points="50,101 55,94 45,94" fill="#FACC15" stroke="#090d16" strokeWidth="1" />
+              </g>
             )}
           </svg>
         </div>
@@ -455,7 +493,7 @@
       const px = size === 'lg' ? 76 : size === 'md' ? 46 : 36;
       const initial = (fallbackName && fallbackName.trim()) ? fallbackName.trim()[0].toUpperCase() : 'L';
       return (
-        <BgmiCircularFrame
+        <VerbVibeCircularFrame
           dp={dp}
           ringId={ringId}
           px={px}
@@ -4503,7 +4541,7 @@
           {/* IMPROVED HIGH-END NAME CARD (CLEAN VISIBILITY & ZERO CLIPPING) */}
           <div className="p-4 rounded-2xl glass-card border border-white/10 relative shadow-xl">
             <div className="flex items-center gap-3.5">
-              {/* Avatar with Custom DP, BGMI Circular Frame & Properly Positioned Edit Icon */}
+              {/* Avatar with Custom DP, Original VerbVibe Frame & Top-Right Edit Icon */}
               <div
                 style={{
                   position: 'relative',
@@ -4521,7 +4559,7 @@
                   style={{ cursor: 'pointer', borderRadius: '9999px' }}
                   title="Open Frame Armory & Settings"
                 >
-                  <BgmiCircularFrame
+                  <VerbVibeCircularFrame
                     dp={userDp}
                     ringId={equippedRing}
                     px={66}
@@ -4529,7 +4567,7 @@
                   />
                 </div>
 
-                {/* Top-Right Edit DP Icon Badge (anchored cleanly to avatar top-right) */}
+                {/* Top-Right Edit DP Icon Badge */}
                 <button
                   type="button"
                   onClick={(e) => {
