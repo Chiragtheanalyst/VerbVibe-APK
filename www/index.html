@@ -273,63 +273,58 @@
       100% { transform: scale(2.8); opacity: 0; }
     }
   
-    /* Forged & Flammable DP Rings */
-    @keyframes vvGoldSheen {
+    /* BGMI / PUBG Inspired Circular Tactical & Mythic Frames */
+    @keyframes vvFrameSpinSlow {
       0% { transform: rotate(0deg); }
       100% { transform: rotate(360deg); }
     }
-    @keyframes vvEmberBreathe {
+    @keyframes vvEmberPulse {
       0%, 100% {
-        box-shadow: 0 0 6px 1px rgba(234, 88, 12, 0.55), inset 0 0 4px rgba(124, 45, 18, 0.9);
-        filter: brightness(0.96);
+        box-shadow: 0 0 8px 1px rgba(249, 115, 22, 0.65), 0 0 16px 2px rgba(220, 38, 38, 0.35), inset 0 0 5px rgba(251, 146, 60, 0.8);
       }
       50% {
-        box-shadow: 0 0 13px 3px rgba(249, 115, 22, 0.85), 0 0 22px 4px rgba(220, 38, 38, 0.4), inset 0 0 6px rgba(251, 146, 60, 0.85);
-        filter: brightness(1.12);
+        box-shadow: 0 0 14px 3px rgba(251, 146, 60, 0.95), 0 0 24px 5px rgba(220, 38, 38, 0.55), inset 0 0 8px rgba(254, 215, 170, 0.95);
       }
     }
-    @keyframes vvWildfireFlicker {
+    @keyframes vvConquerorAura {
       0%, 100% {
-        transform: scale(1) rotate(0deg);
-        box-shadow: 0 -2px 10px 2px rgba(250, 204, 21, 0.75), 0 0 16px 4px rgba(234, 88, 12, 0.85), 0 0 26px 6px rgba(185, 28, 28, 0.55);
-      }
-      25% {
-        transform: scale(1.03, 0.98) rotate(4deg);
-        box-shadow: 0 -4px 14px 3px rgba(253, 224, 71, 0.9), 0 0 20px 5px rgba(249, 115, 22, 0.9), 0 0 30px 7px rgba(220, 38, 38, 0.65);
+        box-shadow: 0 0 10px 2px rgba(250, 204, 21, 0.7), 0 0 18px 4px rgba(245, 158, 11, 0.45);
       }
       50% {
-        transform: scale(0.98, 1.03) rotate(-3deg);
-        box-shadow: 0 -3px 12px 2px rgba(251, 146, 60, 0.85), 0 0 15px 4px rgba(220, 38, 38, 0.85), 0 0 24px 5px rgba(153, 27, 27, 0.6);
+        box-shadow: 0 0 16px 4px rgba(254, 240, 138, 0.95), 0 0 26px 6px rgba(234, 88, 12, 0.6);
       }
-      75% {
-        transform: scale(1.02, 0.99) rotate(2deg);
-        box-shadow: 0 -5px 15px 3px rgba(250, 204, 21, 0.85), 0 0 19px 5px rgba(234, 88, 12, 0.9), 0 0 28px 6px rgba(185, 28, 28, 0.6);
+    }
+    @keyframes vvMythicFlame {
+      0%, 100% {
+        box-shadow: 0 -2px 12px 2px rgba(250, 204, 21, 0.85), 0 0 18px 4px rgba(236, 72, 153, 0.7), 0 0 26px 6px rgba(56, 189, 248, 0.5);
+      }
+      50% {
+        box-shadow: 0 -4px 16px 3px rgba(254, 240, 138, 0.95), 0 0 22px 5px rgba(239, 68, 68, 0.85), 0 0 30px 7px rgba(34, 211, 238, 0.65);
       }
     }
     .vv-ring-rusty {
-      background: conic-gradient(from 25deg, #475569 0%, #b45309 22%, #94a3b8 45%, #c2410c 68%, #64748b 88%, #475569 100%);
-      box-shadow: 0 0 8px rgba(180, 83, 9, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      background: conic-gradient(from 30deg, #475569 0%, #b45309 20%, #94a3b8 40%, #c2410c 62%, #64748b 82%, #475569 100%);
+      box-shadow: 0 0 8px rgba(180, 83, 9, 0.45), inset 0 0 3px rgba(255, 255, 255, 0.35);
     }
     .vv-ring-bronze {
-      background: conic-gradient(from 140deg, #92400e 0%, #f59e0b 24%, #fde68a 38%, #d97706 62%, #fbbf24 84%, #92400e 100%);
-      box-shadow: 0 0 11px rgba(245, 158, 11, 0.55), inset 0 1px 2px rgba(254, 243, 199, 0.65);
+      background: conic-gradient(from 135deg, #78350f 0%, #f59e0b 22%, #fef3c7 36%, #d97706 58%, #fbbf24 80%, #78350f 100%);
+      box-shadow: 0 0 11px rgba(245, 158, 11, 0.6), inset 0 0 4px rgba(254, 243, 199, 0.8);
     }
     .vv-ring-steel {
-      background: conic-gradient(from 210deg, #0284c7 0%, #38bdf8 22%, #f0f9ff 36%, #818cf8 60%, #22d3ee 82%, #0284c7 100%);
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.6), inset 0 1px 2px rgba(240, 249, 255, 0.8);
+      background: conic-gradient(from 210deg, #0369a1 0%, #38bdf8 22%, #f0f9ff 36%, #818cf8 58%, #22d3ee 80%, #0369a1 100%);
+      box-shadow: 0 0 13px rgba(56, 189, 248, 0.68), inset 0 0 4px rgba(240, 249, 255, 0.9);
     }
     .vv-ring-gold {
-      background: conic-gradient(from 45deg, #b45309 0%, #facc15 22%, #fef9c3 36%, #f59e0b 58%, #fde047 80%, #b45309 100%);
-      box-shadow: 0 0 14px rgba(250, 204, 21, 0.68), inset 0 1px 2px rgba(254, 249, 195, 0.9);
-      animation: vvGoldSheen 8s linear infinite;
+      background: conic-gradient(from 45deg, #92400e 0%, #facc15 20%, #fef9c3 35%, #f59e0b 55%, #fde047 78%, #92400e 100%);
+      animation: vvConquerorAura 2.4s ease-in-out infinite;
     }
     .vv-ring-ember {
-      background: conic-gradient(from 10deg, #7c2d12 0%, #f97316 20%, #fde047 34%, #ef4444 54%, #fb923c 76%, #7c2d12 100%);
-      animation: vvEmberBreathe 2.2s ease-in-out infinite;
+      background: conic-gradient(from 15deg, #7c2d12 0%, #f97316 20%, #fde047 34%, #ef4444 54%, #fb923c 76%, #7c2d12 100%);
+      animation: vvEmberPulse 2s ease-in-out infinite;
     }
     .vv-ring-wildfire {
       background: conic-gradient(from 0deg, #dc2626 0%, #f97316 18%, #facc15 34%, #ec4899 54%, #38bdf8 74%, #fde047 88%, #dc2626 100%);
-      animation: vvWildfireFlicker 1.35s ease-in-out infinite;
+      animation: vvMythicFlame 1.5s ease-in-out infinite;
     }
   </style>
 </head>
@@ -341,61 +336,135 @@
     const { useState, useEffect, useRef, useMemo, useCallback } = React;
 
     const RING_CATALOG = [
-      { id: 'rusty_iron', name: 'Rusty Iron', cost: 0, tier: 'Starter', ringClass: 'vv-ring-rusty', desc: 'Weathered unpolished iron' },
-      { id: 'brushed_bronze', name: 'Brushed Bronze', cost: 1200, tier: 'Forged I', ringClass: 'vv-ring-bronze', desc: 'Hand-burnished warm bronze' },
-      { id: 'tempered_steel', name: 'Tempered Steel', cost: 2800, tier: 'Forged II', ringClass: 'vv-ring-steel', desc: 'Damascus-honed silver rim' },
-      { id: 'sovereign_gold', name: '24K Sovereign', cost: 5500, tier: 'Masterwork', ringClass: 'vv-ring-gold', desc: 'Slow-glinting bullion gold' },
-      { id: 'ember_forge', name: 'Ember Forge', cost: 9500, tier: 'Flammable I', ringClass: 'vv-ring-ember', desc: 'Charred iron with molten cracks' },
-      { id: 'wildfire_crown', name: 'Wildfire Crown', cost: 16000, tier: 'Flammable II', ringClass: 'vv-ring-wildfire', desc: 'Live flickering crimson-gold flame' }
+      { id: 'rusty_iron', name: 'Bronze Rim', cost: 0, tier: 'Starter', ringClass: 'vv-ring-rusty', accent: '#D97706', desc: 'Tactical copper-steel frame' },
+      { id: 'brushed_bronze', name: 'Gold Vanguard', cost: 1200, tier: 'Tier II', ringClass: 'vv-ring-bronze', accent: '#FBBF24', desc: 'Burnished gold crest bezel' },
+      { id: 'tempered_steel', name: 'Platinum Ace', cost: 2800, tier: 'Tier III', ringClass: 'vv-ring-steel', accent: '#38BDF8', desc: 'Diamond-cyan tactical rim' },
+      { id: 'sovereign_gold', name: 'Conqueror', cost: 5500, tier: 'Tier IV', ringClass: 'vv-ring-gold', accent: '#FACC15', desc: 'Radiant Conqueror crown ring' },
+      { id: 'ember_forge', name: 'Inferno', cost: 9500, tier: 'Mythic I', ringClass: 'vv-ring-ember', accent: '#F97316', desc: 'Molten ember tactical frame' },
+      { id: 'wildfire_crown', name: 'Mythic Aura', cost: 16000, tier: 'Mythic II', ringClass: 'vv-ring-wildfire', accent: '#EC4899', desc: 'Prismatic championship halo' }
     ];
 
-    function compressDpFile(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error('Read failed'));
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onerror = () => reject(new Error('Invalid image'));
-          img.onload = () => {
-            const size = 160;
-            const canvas = document.createElement('canvas');
-            canvas.width = size;
-            canvas.height = size;
-            const ctx = canvas.getContext('2d');
-            const minSide = Math.min(img.width, img.height);
-            const sx = (img.width - minSide) / 2;
-            const sy = (img.height - minSide) / 2;
-            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-            resolve(canvas.toDataURL('image/jpeg', 0.82));
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    const UserDpAvatar = ({ dp, ringId = 'rusty_iron', size = 'sm', fallbackName = 'Learner' }) => {
+    const BgmiCircularFrame = ({ dp, ringId = 'rusty_iron', px = 64, fallbackContent }) => {
       const ring = RING_CATALOG.find(r => r.id === ringId) || RING_CATALOG[0];
-      const dims = size === 'lg'
-        ? { outer: 'w-20 h-20', pad: 'p-[4px]', text: 'text-xl' }
-        : size === 'md'
-          ? { outer: 'w-12 h-12', pad: 'p-[3px]', text: 'text-sm' }
-          : { outer: 'w-9 h-9', pad: 'p-[2.5px]', text: 'text-xs' };
-      const initial = (fallbackName && fallbackName.trim()) ? fallbackName.trim()[0].toUpperCase() : 'L';
+      const pad = px >= 72 ? 4 : px >= 56 ? 3.5 : 3;
+      const isMythic = ['sovereign_gold', 'ember_forge', 'wildfire_crown'].includes(ring.id);
 
       return (
-        <div className={`relative inline-flex items-center justify-center rounded-full flex-shrink-0 ${dims.outer}`}>
-          <div className={`absolute inset-0 rounded-full ${ring.ringClass}`} />
-          <div className={`relative w-full h-full rounded-full ${dims.pad}`}>
-            <div className="w-full h-full rounded-full overflow-hidden bg-[#0c1124] flex items-center justify-center border border-black/80">
+        <div
+          style={{
+            position: 'relative',
+            width: `${px}px`,
+            height: `${px}px`,
+            minWidth: `${px}px`,
+            minHeight: `${px}px`,
+            borderRadius: '9999px',
+            flexShrink: 0,
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}
+        >
+          {/* Outer Luminous Metallic / Mythic Ring */}
+          <div
+            className={ring.ringClass}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              borderRadius: '9999px',
+              padding: `${pad}px`,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}
+          >
+            {/* Inner Dark Bezel + Circular Avatar */}
+            <div
+              style={{
+                width: '100%',
+                height: '100%',
+                borderRadius: '9999px',
+                overflow: 'hidden',
+                backgroundColor: '#0c1124',
+                border: '1.5px solid rgba(0, 0, 0, 0.85)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+            >
               {dp ? (
-                <img src={dp} alt="Profile DP" className="w-full h-full object-cover" />
+                <img
+                  src={dp}
+                  alt="Profile DP"
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '9999px', display: 'block' }}
+                />
               ) : (
-                <span className={`font-black text-slate-200 tracking-tight ${dims.text}`}>{initial}</span>
+                fallbackContent
               )}
             </div>
           </div>
+
+          {/* BGMI / PUBG Cardinal Frame Wing Notches & Top Crown Accent */}
+          <svg
+            viewBox="0 0 100 100"
+            style={{
+              position: 'absolute',
+              inset: '-3px',
+              width: 'calc(100% + 6px)',
+              height: 'calc(100% + 6px)',
+              pointerEvents: 'none'
+            }}
+          >
+            {/* Top Crown Diamond */}
+            <polygon
+              points="50,1 55,7 50,11 45,7"
+              fill={ring.accent}
+              stroke="#090d16"
+              strokeWidth="1.2"
+            />
+            {/* Left & Right Tactical Wing Chevrons */}
+            <polygon
+              points="1,50 7,44 9,50 7,56"
+              fill={ring.accent}
+              stroke="#090d16"
+              strokeWidth="1.2"
+            />
+            <polygon
+              points="99,50 93,44 91,50 93,56"
+              fill={ring.accent}
+              stroke="#090d16"
+              strokeWidth="1.2"
+            />
+            {isMythic && (
+              <circle
+                cx="50"
+                cy="50"
+                r="47"
+                fill="none"
+                stroke={ring.accent}
+                strokeWidth="1.2"
+                strokeDasharray="10 6"
+                opacity="0.75"
+              />
+            )}
+          </svg>
         </div>
+      );
+    };
+
+    const UserDpAvatar = ({ dp, ringId = 'rusty_iron', size = 'sm', fallbackName = 'Learner' }) => {
+      const px = size === 'lg' ? 76 : size === 'md' ? 46 : 36;
+      const initial = (fallbackName && fallbackName.trim()) ? fallbackName.trim()[0].toUpperCase() : 'L';
+      return (
+        <BgmiCircularFrame
+          dp={dp}
+          ringId={ringId}
+          px={px}
+          fallbackContent={
+            <span style={{ fontWeight: 900, color: '#e2e8f0', fontSize: size === 'lg' ? '22px' : size === 'md' ? '14px' : '12px' }}>
+              {initial}
+            </span>
+          }
+        />
       );
     };
 
@@ -4434,76 +4503,112 @@
           {/* IMPROVED HIGH-END NAME CARD (CLEAN VISIBILITY & ZERO CLIPPING) */}
           <div className="p-4 rounded-2xl glass-card border border-white/10 relative shadow-xl">
             <div className="flex items-center gap-3.5">
-              {/* Avatar with Custom DP, Minimalistic-Flashy Ring & Edit DP Badge */}
-              {(() => {
-                const activeRingObj = RING_CATALOG.find(r => r.id === equippedRing) || RING_CATALOG[0];
-                return (
-                  <div className="relative flex-shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => onOpenProfileStore && onOpenProfileStore()}
-                      className="relative block rounded-full active:scale-95 transition-transform focus:outline-none"
-                      title="Open Ring Armory & Profile"
-                    >
-                      <div className={`w-16 h-16 rounded-full p-[3.5px] flex items-center justify-center ${activeRingObj.ringClass}`}>
-                        <div className="w-full h-full rounded-full bg-arcade-space overflow-hidden flex items-center justify-center text-2xl border border-black/80">
-                          {userDp ? (
-                            <img src={userDp} alt={playerName} className="w-full h-full object-cover" />
-                          ) : (
-                            <span>{levelInfo.rankBadge}</span>
-                          )}
-                        </div>
-                      </div>
-                    </button>
+              {/* Avatar with Custom DP, BGMI Circular Frame & Properly Positioned Edit Icon */}
+              <div
+                style={{
+                  position: 'relative',
+                  width: '66px',
+                  height: '66px',
+                  minWidth: '66px',
+                  minHeight: '66px',
+                  flexShrink: 0
+                }}
+              >
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => onOpenProfileStore && onOpenProfileStore()}
+                  style={{ cursor: 'pointer', borderRadius: '9999px' }}
+                  title="Open Frame Armory & Settings"
+                >
+                  <BgmiCircularFrame
+                    dp={userDp}
+                    ringId={equippedRing}
+                    px={66}
+                    fallbackContent={<span style={{ fontSize: '26px', lineHeight: 1 }}>{levelInfo.rankBadge}</span>}
+                  />
+                </div>
 
-                    {/* Small Edit DP Icon Badge (matches Edit Name icon) */}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (onUploadDp) onUploadDp();
-                        else if (onOpenProfileStore) onOpenProfileStore();
-                      }}
-                      title="Upload or Change DP"
-                      aria-label="Upload or Change DP"
-                      className="absolute -top-1 -right-1 p-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600/80 text-slate-200 hover:text-cyan-400 shadow-md active:scale-90 transition-all inline-flex items-center justify-center"
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="w-3 h-3"
-                      >
-                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                      </svg>
-                    </button>
+                {/* Top-Right Edit DP Icon Badge (anchored cleanly to avatar top-right) */}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (onUploadDp) onUploadDp();
+                    else if (onOpenProfileStore) onOpenProfileStore();
+                  }}
+                  title="Upload or Change DP"
+                  aria-label="Upload or Change DP"
+                  style={{
+                    position: 'absolute',
+                    top: '-4px',
+                    right: '-4px',
+                    zIndex: 20,
+                    width: '22px',
+                    height: '22px',
+                    padding: 0,
+                    borderRadius: '7px',
+                    backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                    border: '1px solid rgba(100, 116, 139, 0.85)',
+                    color: '#e2e8f0',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: '0 2px 6px rgba(0,0,0,0.65)'
+                  }}
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    style={{ width: '11px', height: '11px' }}
+                  >
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                  </svg>
+                </button>
 
-                    <div className={`pointer-events-none absolute -bottom-1 -right-1 text-black text-[10px] font-black rounded-full px-1.5 py-0.5 shadow-md ${
-                      levelInfo.isPrestige ? 'bg-gradient-to-r from-amber-400 to-cyan-400' : 'bg-arcade-emerald'
-                    }`}>
-                      LVL {levelInfo.level}
-                    </div>
-                  </div>
-                );
-              })()}
+                {/* Bottom-Right Level Pill */}
+                <div
+                  className={`text-black text-[10px] font-black rounded-full px-1.5 py-0.5 shadow-md ${
+                    levelInfo.isPrestige ? 'bg-gradient-to-r from-amber-400 to-cyan-400' : 'bg-arcade-emerald'
+                  }`}
+                  style={{
+                    position: 'absolute',
+                    bottom: '-4px',
+                    right: '-4px',
+                    zIndex: 20,
+                    pointerEvents: 'none',
+                    lineHeight: 1.1
+                  }}
+                >
+                  LVL {levelInfo.level}
+                </div>
+              </div>
 
-              {/* Player Info & Inline Edit Name */}
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1.5">
+              {/* Player Info & Inline Edit Name (Constrained inside card bounds) */}
+              <div className="flex-1 min-w-0 overflow-hidden">
+                <div className="flex items-center gap-1.5 min-w-0">
                   {isEditingName ? (
-                    <div className="flex items-center gap-1.5 w-full">
-                      <input 
-                        type="text" 
-                        value={nameInput} 
+                    <div className="flex items-center gap-1.5 w-full min-w-0">
+                      <input
+                        type="text"
+                        maxLength={18}
+                        value={nameInput}
                         onChange={(e) => setNameInput(e.target.value)}
-                        className="flex-1 px-2.5 py-0.5 rounded-xl bg-black/60 text-xs font-bold text-white border border-arcade-cyan focus:outline-none"
+                        style={{ minWidth: 0, width: '100%' }}
+                        className="flex-1 min-w-0 px-2.5 py-1 rounded-xl bg-black/60 text-xs font-bold text-white border border-arcade-cyan focus:outline-none"
                       />
-                      <button onClick={saveName} className="px-2 py-0.5 rounded-xl bg-arcade-emerald text-black text-[11px] font-bold">
+                      <button
+                        type="button"
+                        onClick={saveName}
+                        style={{ flexShrink: 0 }}
+                        className="px-2.5 py-1 rounded-xl bg-arcade-emerald text-black text-[11px] font-extrabold flex-shrink-0"
+                      >
                         Save
                       </button>
                     </div>
@@ -5657,7 +5762,7 @@ const [playerName, setPlayerName] = useState(() => {
                             <span className="font-bold text-slate-300 uppercase tracking-wider">Ring Armory</span>
                             <span className="text-slate-400">Tap a ring to try on</span>
                           </div>
-                          <div className="grid grid-cols-3 gap-2">
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px' }}>
                             {RING_CATALOG.map(ring => {
                               const owned = ownedRings.includes(ring.id);
                               const equipped = equippedRing === ring.id;
