@@ -272,6 +272,65 @@
       0% { transform: scale(0.3); opacity: 1; }
       100% { transform: scale(2.8); opacity: 0; }
     }
+  
+    /* Forged & Flammable DP Rings */
+    @keyframes vvGoldSheen {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes vvEmberBreathe {
+      0%, 100% {
+        box-shadow: 0 0 6px 1px rgba(234, 88, 12, 0.55), inset 0 0 4px rgba(124, 45, 18, 0.9);
+        filter: brightness(0.96);
+      }
+      50% {
+        box-shadow: 0 0 13px 3px rgba(249, 115, 22, 0.85), 0 0 22px 4px rgba(220, 38, 38, 0.4), inset 0 0 6px rgba(251, 146, 60, 0.85);
+        filter: brightness(1.12);
+      }
+    }
+    @keyframes vvWildfireFlicker {
+      0%, 100% {
+        transform: scale(1) rotate(0deg);
+        box-shadow: 0 -2px 10px 2px rgba(250, 204, 21, 0.75), 0 0 16px 4px rgba(234, 88, 12, 0.85), 0 0 26px 6px rgba(185, 28, 28, 0.55);
+      }
+      25% {
+        transform: scale(1.03, 0.98) rotate(4deg);
+        box-shadow: 0 -4px 14px 3px rgba(253, 224, 71, 0.9), 0 0 20px 5px rgba(249, 115, 22, 0.9), 0 0 30px 7px rgba(220, 38, 38, 0.65);
+      }
+      50% {
+        transform: scale(0.98, 1.03) rotate(-3deg);
+        box-shadow: 0 -3px 12px 2px rgba(251, 146, 60, 0.85), 0 0 15px 4px rgba(220, 38, 38, 0.85), 0 0 24px 5px rgba(153, 27, 27, 0.6);
+      }
+      75% {
+        transform: scale(1.02, 0.99) rotate(2deg);
+        box-shadow: 0 -5px 15px 3px rgba(250, 204, 21, 0.85), 0 0 19px 5px rgba(234, 88, 12, 0.9), 0 0 28px 6px rgba(185, 28, 28, 0.6);
+      }
+    }
+    .vv-ring-rusty {
+      background: conic-gradient(from 25deg, #2a2c30 0%, #6e3118 18%, #3c4047 36%, #853b1c 54%, #232529 72%, #592814 88%, #2a2c30 100%);
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.85), 0 1px 2px rgba(0,0,0,0.7);
+    }
+    .vv-ring-bronze {
+      background: conic-gradient(from 140deg, #4a2c11 0%, #b8793b 22%, #e6ac70 35%, #7a491d 58%, #c78848 80%, #4a2c11 100%);
+      box-shadow: 0 0 6px rgba(184, 121, 59, 0.35), inset 0 1px 1px rgba(255, 230, 195, 0.45);
+    }
+    .vv-ring-steel {
+      background: conic-gradient(from 210deg, #334155 0%, #cbd5e1 20%, #f8fafc 32%, #64748b 52%, #e2e8f0 76%, #334155 100%);
+      box-shadow: 0 0 8px rgba(203, 213, 225, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+    }
+    .vv-ring-gold {
+      background: conic-gradient(from 45deg, #78350f 0%, #eab308 24%, #fef08a 36%, #b45309 58%, #f59e0b 82%, #78350f 100%);
+      box-shadow: 0 0 10px rgba(234, 179, 8, 0.48), inset 0 1px 2px rgba(254, 249, 195, 0.8);
+      animation: vvGoldSheen 10s linear infinite;
+    }
+    .vv-ring-ember {
+      background: conic-gradient(from 10deg, #1c1917 0%, #ea580c 16%, #1c1917 30%, #dc2626 48%, #292524 64%, #f97316 82%, #1c1917 100%);
+      animation: vvEmberBreathe 2.4s ease-in-out infinite;
+    }
+    .vv-ring-wildfire {
+      background: conic-gradient(from 0deg, #991b1b 0%, #f97316 20%, #facc15 35%, #dc2626 52%, #fb923c 72%, #fef08a 86%, #991b1b 100%);
+      animation: vvWildfireFlicker 1.35s ease-in-out infinite;
+    }
   </style>
 </head>
 <body class="bg-arcade-space text-[#e3dfff] antialiased select-none">
@@ -280,6 +339,65 @@
   <!-- Main React App Script via Babel -->
   <script type="text/babel">
     const { useState, useEffect, useRef, useMemo, useCallback } = React;
+
+    const RING_CATALOG = [
+      { id: 'rusty_iron', name: 'Rusty Iron', cost: 0, tier: 'Starter', ringClass: 'vv-ring-rusty', desc: 'Weathered unpolished iron' },
+      { id: 'brushed_bronze', name: 'Brushed Bronze', cost: 1200, tier: 'Forged I', ringClass: 'vv-ring-bronze', desc: 'Hand-burnished warm bronze' },
+      { id: 'tempered_steel', name: 'Tempered Steel', cost: 2800, tier: 'Forged II', ringClass: 'vv-ring-steel', desc: 'Damascus-honed silver rim' },
+      { id: 'sovereign_gold', name: '24K Sovereign', cost: 5500, tier: 'Masterwork', ringClass: 'vv-ring-gold', desc: 'Slow-glinting bullion gold' },
+      { id: 'ember_forge', name: 'Ember Forge', cost: 9500, tier: 'Flammable I', ringClass: 'vv-ring-ember', desc: 'Charred iron with molten cracks' },
+      { id: 'wildfire_crown', name: 'Wildfire Crown', cost: 16000, tier: 'Flammable II', ringClass: 'vv-ring-wildfire', desc: 'Live flickering crimson-gold flame' }
+    ];
+
+    function compressDpFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Read failed'));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Invalid image'));
+          img.onload = () => {
+            const size = 160;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            resolve(canvas.toDataURL('image/jpeg', 0.82));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const UserDpAvatar = ({ dp, ringId = 'rusty_iron', size = 'sm', fallbackName = 'Learner' }) => {
+      const ring = RING_CATALOG.find(r => r.id === ringId) || RING_CATALOG[0];
+      const dims = size === 'lg'
+        ? { outer: 'w-20 h-20', pad: 'p-[4px]', text: 'text-xl' }
+        : size === 'md'
+          ? { outer: 'w-12 h-12', pad: 'p-[3px]', text: 'text-sm' }
+          : { outer: 'w-9 h-9', pad: 'p-[2.5px]', text: 'text-xs' };
+      const initial = (fallbackName && fallbackName.trim()) ? fallbackName.trim()[0].toUpperCase() : 'L';
+
+      return (
+        <div className={`relative inline-flex items-center justify-center rounded-full flex-shrink-0 ${dims.outer}`}>
+          <div className={`absolute inset-0 rounded-full ${ring.ringClass}`} />
+          <div className={`relative w-full h-full rounded-full ${dims.pad}`}>
+            <div className="w-full h-full rounded-full overflow-hidden bg-[#0c1124] flex items-center justify-center border border-black/80">
+              {dp ? (
+                <img src={dp} alt="Profile DP" className="w-full h-full object-cover" />
+              ) : (
+                <span className={`font-black text-slate-200 tracking-tight ${dims.text}`}>{initial}</span>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    };
 
     // Tracks per-verb Reel interactions: sentence click + all 3 tenses ('present', 'past', 'continuous')
     function vvGetReelEngagement() {
@@ -4820,6 +4938,79 @@ const [playerName, setPlayerName] = useState(() => {
       });
 
       const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+      const [userDp, setUserDp] = useState(() => {
+        try { return localStorage.getItem('verbvibe_user_dp') || ''; } catch(e) { return ''; }
+      });
+      const [ownedRings, setOwnedRings] = useState(() => {
+        try {
+          const raw = JSON.parse(localStorage.getItem('verbvibe_owned_rings') || '["rusty_iron"]');
+          return Array.isArray(raw) && raw.includes('rusty_iron') ? raw : ['rusty_iron'];
+        } catch(e) { return ['rusty_iron']; }
+      });
+      const [equippedRing, setEquippedRing] = useState(() => {
+        try { return localStorage.getItem('verbvibe_equipped_ring') || 'rusty_iron'; } catch(e) { return 'rusty_iron'; }
+      });
+      const [previewRingId, setPreviewRingId] = useState(() => {
+        try { return localStorage.getItem('verbvibe_equipped_ring') || 'rusty_iron'; } catch(e) { return 'rusty_iron'; }
+      });
+      const dpInputRef = useRef(null);
+
+      useEffect(() => {
+        try {
+          if (userDp) localStorage.setItem('verbvibe_user_dp', userDp);
+          else localStorage.removeItem('verbvibe_user_dp');
+        } catch(e) {}
+      }, [userDp]);
+
+      useEffect(() => {
+        try { localStorage.setItem('verbvibe_owned_rings', JSON.stringify(ownedRings)); } catch(e) {}
+      }, [ownedRings]);
+
+      useEffect(() => {
+        try { localStorage.setItem('verbvibe_equipped_ring', equippedRing); } catch(e) {}
+      }, [equippedRing]);
+
+      const handleDpUpload = async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const compressed = await compressDpFile(file);
+          setUserDp(compressed);
+          sfx.playGoalChime();
+          setToastMsg('Profile picture updated!');
+          setTimeout(() => setToastMsg(null), 2400);
+        } catch (err) {
+          setToastMsg('Could not load image');
+          setTimeout(() => setToastMsg(null), 2400);
+        } finally {
+          e.target.value = '';
+        }
+      };
+
+      const handleRingAction = (ring) => {
+        const isOwned = ownedRings.includes(ring.id);
+        if (isOwned) {
+          setEquippedRing(ring.id);
+          setPreviewRingId(ring.id);
+          sfx.playBlip(680);
+          setToastMsg(`Equipped ${ring.name}`);
+          setTimeout(() => setToastMsg(null), 2000);
+          return;
+        }
+        if (xp < ring.cost) {
+          sfx.playBlip(260);
+          setToastMsg(`Need ${(ring.cost - xp).toLocaleString()} more XP for ${ring.name}`);
+          setTimeout(() => setToastMsg(null), 2400);
+          return;
+        }
+        setXp(prev => prev - ring.cost);
+        setOwnedRings(prev => [...prev, ring.id]);
+        setEquippedRing(ring.id);
+        setPreviewRingId(ring.id);
+        sfx.playGoalChime();
+        setToastMsg(`Forged & equipped ${ring.name}!`);
+        setTimeout(() => setToastMsg(null), 2600);
+      };
       const [toastMsg, setToastMsg] = useState(null);
       const speechTimerRef = useRef(null);
 
@@ -5198,16 +5389,17 @@ const [playerName, setPlayerName] = useState(() => {
                   <Icon name={isMuted ? 'volumeX' : 'volume'} size={15}/>
                 </button>
 
-                {/* Settings Gear */}
-                <button 
+                {/* Profile DP + Equipped Ring (Opens Profile, Ring Store & Settings) */}
+                <button
                   onClick={() => {
                     sfx.playBlip(540);
+                    setPreviewRingId(equippedRing);
                     setIsSettingsOpen(true);
                   }}
-                  className="w-8 h-8 rounded-full glass-pill flex items-center justify-center text-slate-300 hover:text-white transition-all"
-                  title="Settings"
+                  className="relative rounded-full flex items-center justify-center active:scale-95 transition-transform"
+                  title="Profile, Ring Store & Settings"
                 >
-                  <Icon name="settings" size={15}/>
+                  <UserDpAvatar dp={userDp} ringId={equippedRing} size="sm" fallbackName={playerName} />
                 </button>
               </div>
             </header>
@@ -5328,12 +5520,160 @@ const [playerName, setPlayerName] = useState(() => {
                   <div className="flex items-center justify-between pb-2 border-b border-white/10">
                     <h3 className="text-sm font-bold text-white flex items-center gap-2">
                       <Icon name="settings" size={16} color={themeAccent}/>
-                      <span>App & Voice Settings</span>
+                      <span>Profile, Ring Armory & Settings</span>
                     </h3>
                     <button onClick={() => setIsSettingsOpen(false)} className="w-7 h-7 rounded-full glass-pill flex items-center justify-center text-slate-300">
                       <Icon name="x" size={14}/>
                     </button>
                   </div>
+
+                  {/* Profile DP & Forged Ring Armory */}
+                  {(() => {
+                    const activePreview = RING_CATALOG.find(r => r.id === previewRingId) || RING_CATALOG[0];
+                    const previewOwned = ownedRings.includes(activePreview.id);
+                    const previewEquipped = equippedRing === activePreview.id;
+                    const canAfford = xp >= activePreview.cost;
+                    const pct = activePreview.cost > 0 ? Math.min(100, Math.round((xp / activePreview.cost) * 100)) : 100;
+
+                    return (
+                      <div className="rounded-2xl bg-black/45 border border-white/10 p-3.5 space-y-3.5">
+                        {/* DP Preview & Photo Controls */}
+                        <div className="flex items-center gap-3.5">
+                          <UserDpAvatar dp={userDp} ringId={activePreview.id} size="lg" fallbackName={playerName} />
+                          <div className="flex-1 min-w-0 space-y-1.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-extrabold text-white truncate">{playerName}</span>
+                              <span className="text-[11px] font-mono font-bold text-arcade-emerald flex-shrink-0">
+                                {xp.toLocaleString()} XP
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-slate-300">
+                              Previewing: <span className="font-bold text-white">{activePreview.name}</span>{' '}
+                              <span className="text-[10px] text-slate-400">({activePreview.tier})</span>
+                            </div>
+                            <div className="flex items-center gap-2 pt-0.5">
+                              <input
+                                ref={dpInputRef}
+                                type="file"
+                                accept="image/*"
+                                onChange={handleDpUpload}
+                                className="hidden"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => dpInputRef.current && dpInputRef.current.click()}
+                                className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-bold text-white transition-all active:scale-95"
+                              >
+                                {userDp ? 'Change DP' : 'Upload DP'}
+                              </button>
+                              {userDp && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setUserDp('');
+                                    sfx.playBlip(320);
+                                  }}
+                                  className="px-2 py-1 rounded-lg bg-black/40 border border-white/10 text-[11px] font-semibold text-slate-400 hover:text-white transition-all"
+                                >
+                                  Reset
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 6 Forged & Flammable Rings Grid */}
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className="font-bold text-slate-300 uppercase tracking-wider">Ring Armory</span>
+                            <span className="text-slate-400">Tap a ring to try on</span>
+                          </div>
+                          <div className="grid grid-cols-3 gap-2">
+                            {RING_CATALOG.map(ring => {
+                              const owned = ownedRings.includes(ring.id);
+                              const equipped = equippedRing === ring.id;
+                              const selected = previewRingId === ring.id;
+                              return (
+                                <button
+                                  key={ring.id}
+                                  type="button"
+                                  onClick={() => {
+                                    setPreviewRingId(ring.id);
+                                    sfx.playBlip(560);
+                                  }}
+                                  className={`flex flex-col items-center gap-1.5 p-2 rounded-xl border text-center transition-all active:scale-95 ${
+                                    selected
+                                      ? 'bg-white/12 border-white/50 shadow-sm'
+                                      : 'bg-black/40 border-white/10 hover:border-white/25'
+                                  }`}
+                                >
+                                  <UserDpAvatar dp={userDp} ringId={ring.id} size="md" fallbackName={playerName} />
+                                  <span className="text-[11px] font-bold text-white leading-tight truncate w-full">
+                                    {ring.name}
+                                  </span>
+                                  <span className={`text-[10px] font-mono font-bold ${
+                                    equipped
+                                      ? 'text-arcade-cyan'
+                                      : owned
+                                        ? 'text-slate-300'
+                                        : xp >= ring.cost
+                                          ? 'text-arcade-emerald'
+                                          : 'text-amber-400/90'
+                                  }`}>
+                                    {equipped ? 'EQUIPPED' : owned ? 'OWNED' : `${ring.cost.toLocaleString()} XP`}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        {/* Progress Bar & Buy / Equip CTA */}
+                        <div className="pt-0.5 space-y-2">
+                          {!previewOwned && (
+                            <div className="space-y-1">
+                              <div className="flex justify-between text-[10px] font-mono text-slate-400">
+                                <span>{activePreview.desc}</span>
+                                <span>{Math.min(xp, activePreview.cost).toLocaleString()} / {activePreview.cost.toLocaleString()} XP</span>
+                              </div>
+                              <div className="w-full h-1.5 rounded-full bg-black/60 overflow-hidden border border-white/5">
+                                <div
+                                  className="h-full rounded-full transition-all duration-300"
+                                  style={{
+                                    width: `${pct}%`,
+                                    backgroundColor: canAfford ? '#10B981' : '#F59E0B'
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          )}
+
+                          <button
+                            type="button"
+                            disabled={previewEquipped}
+                            onClick={() => handleRingAction(activePreview)}
+                            className={`w-full py-2 rounded-xl text-xs font-extrabold tracking-wide transition-all active:scale-98 ${
+                              previewEquipped
+                                ? 'bg-white/10 text-slate-400 border border-white/10 cursor-default'
+                                : previewOwned
+                                  ? 'bg-arcade-cyan text-black hover:brightness-110'
+                                  : canAfford
+                                    ? 'bg-arcade-emerald text-black hover:brightness-110'
+                                    : 'bg-white/5 text-slate-300 border border-white/15'
+                            }`}
+                          >
+                            {previewEquipped
+                              ? `Equipped — ${activePreview.name}`
+                              : previewOwned
+                                ? `Equip ${activePreview.name}`
+                                : canAfford
+                                  ? `Forge ${activePreview.name} (${activePreview.cost.toLocaleString()} XP)`
+                                  : `Earn ${(activePreview.cost - xp).toLocaleString()} more XP to unlock`}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   {/* Accent Color Theme Switcher */}
                   <div className="space-y-2 pb-1 border-b border-white/10">
