@@ -307,28 +307,28 @@
       }
     }
     .vv-ring-rusty {
-      background: conic-gradient(from 25deg, #2a2c30 0%, #6e3118 18%, #3c4047 36%, #853b1c 54%, #232529 72%, #592814 88%, #2a2c30 100%);
-      box-shadow: inset 0 1px 2px rgba(0,0,0,0.85), 0 1px 2px rgba(0,0,0,0.7);
+      background: conic-gradient(from 25deg, #475569 0%, #b45309 22%, #94a3b8 45%, #c2410c 68%, #64748b 88%, #475569 100%);
+      box-shadow: 0 0 8px rgba(180, 83, 9, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.25);
     }
     .vv-ring-bronze {
-      background: conic-gradient(from 140deg, #4a2c11 0%, #b8793b 22%, #e6ac70 35%, #7a491d 58%, #c78848 80%, #4a2c11 100%);
-      box-shadow: 0 0 6px rgba(184, 121, 59, 0.35), inset 0 1px 1px rgba(255, 230, 195, 0.45);
+      background: conic-gradient(from 140deg, #92400e 0%, #f59e0b 24%, #fde68a 38%, #d97706 62%, #fbbf24 84%, #92400e 100%);
+      box-shadow: 0 0 11px rgba(245, 158, 11, 0.55), inset 0 1px 2px rgba(254, 243, 199, 0.65);
     }
     .vv-ring-steel {
-      background: conic-gradient(from 210deg, #334155 0%, #cbd5e1 20%, #f8fafc 32%, #64748b 52%, #e2e8f0 76%, #334155 100%);
-      box-shadow: 0 0 8px rgba(203, 213, 225, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+      background: conic-gradient(from 210deg, #0284c7 0%, #38bdf8 22%, #f0f9ff 36%, #818cf8 60%, #22d3ee 82%, #0284c7 100%);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.6), inset 0 1px 2px rgba(240, 249, 255, 0.8);
     }
     .vv-ring-gold {
-      background: conic-gradient(from 45deg, #78350f 0%, #eab308 24%, #fef08a 36%, #b45309 58%, #f59e0b 82%, #78350f 100%);
-      box-shadow: 0 0 10px rgba(234, 179, 8, 0.48), inset 0 1px 2px rgba(254, 249, 195, 0.8);
-      animation: vvGoldSheen 10s linear infinite;
+      background: conic-gradient(from 45deg, #b45309 0%, #facc15 22%, #fef9c3 36%, #f59e0b 58%, #fde047 80%, #b45309 100%);
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.68), inset 0 1px 2px rgba(254, 249, 195, 0.9);
+      animation: vvGoldSheen 8s linear infinite;
     }
     .vv-ring-ember {
-      background: conic-gradient(from 10deg, #1c1917 0%, #ea580c 16%, #1c1917 30%, #dc2626 48%, #292524 64%, #f97316 82%, #1c1917 100%);
-      animation: vvEmberBreathe 2.4s ease-in-out infinite;
+      background: conic-gradient(from 10deg, #7c2d12 0%, #f97316 20%, #fde047 34%, #ef4444 54%, #fb923c 76%, #7c2d12 100%);
+      animation: vvEmberBreathe 2.2s ease-in-out infinite;
     }
     .vv-ring-wildfire {
-      background: conic-gradient(from 0deg, #991b1b 0%, #f97316 20%, #facc15 35%, #dc2626 52%, #fb923c 72%, #fef08a 86%, #991b1b 100%);
+      background: conic-gradient(from 0deg, #dc2626 0%, #f97316 18%, #facc15 34%, #ec4899 54%, #38bdf8 74%, #fde047 88%, #dc2626 100%);
       animation: vvWildfireFlicker 1.35s ease-in-out infinite;
     }
   </style>
@@ -4367,7 +4367,7 @@
     // ========================================================
     // TAB 4: TROPHIES (IMPROVED NAME CARD & NO JUNIOR LEAGUE)
     // ========================================================
-    const TrophiesTab = ({ xp, streak, playerName, setPlayerName, trophyStats = {}, savedVerbIds = {}, vaultProgress = {}, userDp = '', equippedRing = 'rusty_iron', onOpenProfileStore }) => {
+    const TrophiesTab = ({ xp, streak, playerName, setPlayerName, trophyStats = {}, savedVerbIds = {}, vaultProgress = {}, userDp = '', equippedRing = 'rusty_iron', onOpenProfileStore, onUploadDp }) => {
       const [isEditingName, setIsEditingName] = useState(false);
       const [nameInput, setNameInput] = useState(playerName);
 
@@ -4434,31 +4434,61 @@
           {/* IMPROVED HIGH-END NAME CARD (CLEAN VISIBILITY & ZERO CLIPPING) */}
           <div className="p-4 rounded-2xl glass-card border border-white/10 relative shadow-xl">
             <div className="flex items-center gap-3.5">
-              {/* Avatar with Custom DP & Forged/Flammable XP Ring */}
+              {/* Avatar with Custom DP, Minimalistic-Flashy Ring & Edit DP Badge */}
               {(() => {
                 const activeRingObj = RING_CATALOG.find(r => r.id === equippedRing) || RING_CATALOG[0];
                 return (
-                  <button
-                    type="button"
-                    onClick={() => onOpenProfileStore && onOpenProfileStore()}
-                    className="relative flex-shrink-0 group active:scale-95 transition-transform focus:outline-none"
-                    title="Change DP or equip XP Ring"
-                  >
-                    <div className={`w-16 h-16 rounded-full p-[3px] flex items-center justify-center ${activeRingObj.ringClass}`}>
-                      <div className="w-full h-full rounded-full bg-arcade-space overflow-hidden flex items-center justify-center text-2xl border border-black/80">
-                        {userDp ? (
-                          <img src={userDp} alt={playerName} className="w-full h-full object-cover" />
-                        ) : (
-                          <span>{levelInfo.rankBadge}</span>
-                        )}
+                  <div className="relative flex-shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => onOpenProfileStore && onOpenProfileStore()}
+                      className="relative block rounded-full active:scale-95 transition-transform focus:outline-none"
+                      title="Open Ring Armory & Profile"
+                    >
+                      <div className={`w-16 h-16 rounded-full p-[3.5px] flex items-center justify-center ${activeRingObj.ringClass}`}>
+                        <div className="w-full h-full rounded-full bg-arcade-space overflow-hidden flex items-center justify-center text-2xl border border-black/80">
+                          {userDp ? (
+                            <img src={userDp} alt={playerName} className="w-full h-full object-cover" />
+                          ) : (
+                            <span>{levelInfo.rankBadge}</span>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                    <div className={`absolute -bottom-1 -right-1 text-black text-[10px] font-black rounded-full px-1.5 py-0.5 shadow-md ${
+                    </button>
+
+                    {/* Small Edit DP Icon Badge (matches Edit Name icon) */}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (onUploadDp) onUploadDp();
+                        else if (onOpenProfileStore) onOpenProfileStore();
+                      }}
+                      title="Upload or Change DP"
+                      aria-label="Upload or Change DP"
+                      className="absolute -top-1 -right-1 p-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600/80 text-slate-200 hover:text-cyan-400 shadow-md active:scale-90 transition-all inline-flex items-center justify-center"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="w-3 h-3"
+                      >
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                      </svg>
+                    </button>
+
+                    <div className={`pointer-events-none absolute -bottom-1 -right-1 text-black text-[10px] font-black rounded-full px-1.5 py-0.5 shadow-md ${
                       levelInfo.isPrestige ? 'bg-gradient-to-r from-amber-400 to-cyan-400' : 'bg-arcade-emerald'
                     }`}>
                       LVL {levelInfo.level}
                     </div>
-                  </button>
+                  </div>
                 );
               })()}
 
@@ -5499,6 +5529,10 @@ const [playerName, setPlayerName] = useState(() => {
                     sfx.playBlip(540);
                     setPreviewRingId(equippedRing);
                     setIsSettingsOpen(true);
+                  }}
+                  onUploadDp={() => {
+                    sfx.playBlip(580);
+                    if (dpInputRef && dpInputRef.current) dpInputRef.current.click();
                   }}
                 />
               )}
