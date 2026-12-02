@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
 <script>
@@ -6839,8 +6839,166 @@ const [playerName, setPlayerName] = useState(() => {
       }, false);
     })();
   </script>
+<style>
+  .vv-privacy-footer {
+    text-align: center;
+    padding: 12px 16px 20px;
+  }
+  .vv-privacy-btn {
+    background: rgba(15, 23, 42, 0.08);
+    border: 1px solid rgba(100, 116, 139, 0.35);
+    color: inherit;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .vv-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 9999;
+  }
+  .vv-modal-overlay[hidden] {
+    display: none;
+  }
+  .vv-modal-card {
+    background: #ffffff;
+    color: #1f2937;
+    width: 100%;
+    max-width: 540px;
+    max-height: 82vh;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    text-align: left;
+  }
+  .vv-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .vv-modal-header h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    color: #111827;
+  }
+  .vv-modal-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: #6b7280;
+    cursor: pointer;
+  }
+  .vv-modal-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+  .vv-modal-body .vv-meta {
+    font-size: 0.82rem;
+    color: #6b7280;
+    margin-top: 0;
+  }
+  .vv-modal-body h3 {
+    margin: 16px 0 6px;
+    font-size: 1rem;
+    color: #111827;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 4px;
+  }
+  .vv-modal-body ul {
+    margin: 6px 0;
+    padding-left: 20px;
+  }
+  .vv-modal-footer {
+    padding: 12px 18px;
+    border-top: 1px solid #e5e7eb;
+    text-align: right;
+  }
+  .vv-modal-done-btn {
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+</style>
+
+<div class="vv-privacy-footer">
+  <button type="button" class="vv-privacy-btn" onclick="openPrivacyModal()">Privacy Policy</button>
+</div>
+
+<div id="privacyModal" class="vv-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle" hidden>
+  <div class="vv-modal-card">
+    <div class="vv-modal-header">
+      <h2 id="privacyModalTitle">Privacy Policy</h2>
+      <button type="button" class="vv-modal-close" onclick="closePrivacyModal()" aria-label="Close Privacy Policy">&times;</button>
+    </div>
+    <div class="vv-modal-body">
+      <p class="vv-meta"><strong>Effective Date:</strong> November 25, 2026 &bull; <strong>Package ID:</strong> com.chiragshinde.verbvibe</p>
+      <p>Chirag Shinde ("we," "our," or "us") built the <strong>VerbVibe</strong> mobile application as an educational action-verb learning app designed for learners aged 9 and older (including ages 9–14). This Privacy Policy explains how information is handled when you use VerbVibe.</p>
+      <h3>1. Information Stored Locally &amp; Data Retention</h3>
+      <p>VerbVibe does not require account registration and does not store personal user data on developer-operated servers. Your learning progress—including XP points, daily streaks, quiz scores, and audio preferences—is stored locally on your device using standard local storage. Local data is retained only on your device until you clear the app's storage or uninstall the app, at which point it is permanently deleted.</p>
+      <h3>2. Third-Party Advertising (Google AdMob)</h3>
+      <p>VerbVibe uses <strong>Google AdMob</strong> (Google Mobile Ads SDK) to display banner, interstitial, and optional rewarded video advertisements. All network traffic from the Google Mobile Ads SDK is encrypted in transit via HTTPS. To deliver, measure, and prevent fraud on ads, Google AdMob may automatically collect and share certain technical information, including:</p>
+      <ul>
+        <li><strong>Device and Other Identifiers:</strong> App Set ID and, only where permitted by platform and age settings, the Android Advertising ID.</li>
+        <li><strong>Approximate Location:</strong> General region estimated from the device's IP address (VerbVibe does not request GPS or precise location permissions).</li>
+        <li><strong>User Product Interactions &amp; Diagnostics:</strong> Ad views, taps, app launch events, and crash or performance diagnostics.</li>
+      </ul>
+      <p>Learn more about how Google uses data from partner apps at: <strong>policies.google.com/technologies/partner-sites</strong></p>
+      <h3>3. Children's Privacy &amp; Google Play Families Policy</h3>
+      <p>Because VerbVibe's audience includes children under 13, we comply with applicable children's privacy regulations (including COPPA and GDPR) and configure Google AdMob for child-directed treatment (<code>tagForChildDirectedTreatment</code> and <code>tagForUnderAgeOfConsent</code>) with a maximum ad content rating of <strong>G (General Audiences)</strong>.</p>
+      <ul>
+        <li>Personalized or interest-based behavioral advertising is disabled.</li>
+        <li>Only Google Play Families self-certified ad formats appropriate for general audiences are requested.</li>
+        <li>We do not knowingly collect personal contact details (such as name, email address, or phone number) from children. Parents or guardians may contact us at any time with privacy inquiries.</li>
+      </ul>
+      <h3>4. Managing Ad Preferences</h3>
+      <p>Users and parents can manage or reset device advertising identifiers at any time through Android system settings (<strong>Settings &rarr; Google &rarr; Ads</strong> or <strong>Settings &rarr; Privacy &rarr; Ads</strong>).</p>
+      <h3>5. Changes to This Policy</h3>
+      <p>We may update this Privacy Policy from time to time to reflect app updates or regulatory requirements. Any updates will be posted directly on our privacy page and inside this app with a revised effective date.</p>
+      <h3>6. Contact Us</h3>
+      <p>If you have questions about this Privacy Policy or VerbVibe's privacy practices, contact the developer at <strong>verbvibe1@gmail.com</strong> (the same support email listed on our Google Play Store listing) or view our hosted policy repository at <strong>github.com/Chiragtheanalyst/verbvibe-privacy</strong>.</p>
+    </div>
+    <div class="vv-modal-footer">
+      <button type="button" class="vv-modal-done-btn" onclick="closePrivacyModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openPrivacyModal() {
+    const modal = document.getElementById('privacyModal');
+    if (modal) modal.hidden = false;
+  }
+  function closePrivacyModal() {
+    const modal = document.getElementById('privacyModal');
+    if (modal) modal.hidden = true;
+  }
+  document.addEventListener('click', (e) => {
+    const modal = document.getElementById('privacyModal');
+    if (modal && !modal.hidden && e.target === modal) {
+      closePrivacyModal();
+    }
+  });
+</script>
 </body>
 </html>
+
 
 
 
