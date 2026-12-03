@@ -7225,24 +7225,38 @@ const [playerName, setPlayerName] = useState(() => {
       modal.hidden = true;
 
       try {
-        const billing = window.Capacitor && window.Capacitor.Plugins && (window.Capacitor.Plugins.CapacitorBilling || window.Capacitor.Plugins.BillingPlugin);
-        if (billing && typeof billing.purchaseProduct === 'function') {
-          const res = await billing.purchaseProduct({ productId: ring.productId });
-          if (res && (res.purchased || res.transactionId || res.purchaseState === 1)) {
+        const billing = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BillingPlugin;
+        if (billing && typeof billing.launchBillingFlow === 'function') {
+          if (typeof billing.querySkuDetails === 'function') {
+            await billing.querySkuDetails({ product: ring.productId, type: 'inapp' });
+          }
+          const res = await billing.launchBillingFlow({ product: ring.productId, type: 'inapp' });
+          let parsed = res;
+          if (res && typeof res.value === 'string') {
+            try { parsed = JSON.parse(res.value); } catch (_) { parsed = { raw: res.value }; }
+          }
+          const token = parsed && (parsed.purchaseToken || parsed.token || parsed.transactionId);
+          if (token && typeof billing.sendAck === 'function') {
+            try { await billing.sendAck({ purchaseToken: token }); } catch (_) {}
+          }
+          if (parsed && (token || parsed.purchaseState === 1 || parsed.purchased || parsed.orderId)) {
             onUnlocked(ring.id);
           }
         } else {
-          errEl.textContent = '';
-          alert(`Google Play Billing SKU "${ring.productId}" (₹${ring.priceInr}) is wired and ready! Install the billing plugin & add this Product ID in Play Console to process live/test transactions.`);
+          alert(`Google Play Billing SKU "${ring.productId}" (₹${ring.priceInr}) is ready! Run inside the Android app installed from Play Console to open Google Play Billing.`);
         }
       } catch (e) {
-        alert('Purchase canceled or unavailable: ' + (e && e.message ? e.message : e));
+        const msg = (e && e.message) ? e.message : String(e || '');
+        if (!/cancel/i.test(msg)) {
+          alert('Google Play Billing: ' + msg);
+        }
       }
     };
   };
 </script>
 </body>
 </html>
+
 
 
 
