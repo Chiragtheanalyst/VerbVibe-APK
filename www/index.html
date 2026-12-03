@@ -4729,7 +4729,7 @@
           {/* IMPROVED HIGH-END NAME CARD (CLEAN VISIBILITY & ZERO CLIPPING) */}
           <div className="p-4 rounded-2xl glass-card border border-white/10 relative shadow-xl">
             <div className="flex items-center gap-3.5">
-              {/* Avatar with Custom DP, Original VerbVibe Frame & Top-Right Edit Icon */}
+              {/* Avatar with Custom DP, Original VerbVibe Frame & Bottom-Right Edit Icon */}
               <div
                 style={{
                   position: 'relative',
@@ -4755,7 +4755,7 @@
                   />
                 </div>
 
-                {/* Top-Right Edit DP Icon Badge */}
+                {/* Bottom-Right Edit DP Icon Badge */}
                 <button
                   type="button"
                   onClick={(e) => {
@@ -4767,7 +4767,7 @@
                   aria-label="Upload or Change DP"
                   style={{
                     position: 'absolute',
-                    top: '-4px',
+                    bottom: '-4px',
                     right: '-4px',
                     zIndex: 30,
                     width: '24px',
@@ -4799,22 +4799,6 @@
                   </svg>
                 </button>
 
-                {/* Bottom-Right Level Pill */}
-                <div
-                  className={`text-black text-[10px] font-black rounded-full px-1.5 py-0.5 shadow-md ${
-                    levelInfo.isPrestige ? 'bg-gradient-to-r from-amber-400 to-cyan-400' : 'bg-arcade-emerald'
-                  }`}
-                  style={{
-                    position: 'absolute',
-                    bottom: '-4px',
-                    right: '-4px',
-                    zIndex: 20,
-                    pointerEvents: 'none',
-                    lineHeight: 1.1
-                  }}
-                >
-                  LVL {levelInfo.level}
-                </div>
               </div>
 
               {/* Player Info & Inline Edit Name (Constrained inside card bounds) */}
