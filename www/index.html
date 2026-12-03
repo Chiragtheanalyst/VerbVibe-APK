@@ -5313,6 +5313,7 @@ const [playerName, setPlayerName] = useState(() => {
 
       const [isSettingsOpen, setIsSettingsOpen] = useState(false);
       const [isArmoryOpen, setIsArmoryOpen] = useState(false);
+      const [armoryTab, setArmoryTab] = useState('rings');
       const [userDp, setUserDp] = useState(() => {
         try { return localStorage.getItem('verbvibe_user_dp') || ''; } catch(e) { return ''; }
       });
@@ -5771,11 +5772,22 @@ const [playerName, setPlayerName] = useState(() => {
                   <span>{streak}</span>
                 </div>
 
-                {/* Total XP Badge */}
-                <div className="flex items-center gap-1 px-2.5 py-1 rounded-full glass-pill text-xs font-bold text-arcade-emerald">
+                {/* Total XP Badge (Opens XP Packs Store) */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    sfx.playBlip(580);
+                    setArmoryTab('xp');
+                    setArmoryTab('rings');
+                    setIsArmoryOpen(true);
+                  }}
+                  title="Get XP Packs"
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-full glass-pill text-xs font-bold text-arcade-emerald hover:border-arcade-emerald/60 transition-all active:scale-95 cursor-pointer"
+                >
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                   <span className="font-mono">{xp}</span>
-                </div>
+                  <span className="text-[10px] font-black ml-0.5">+</span>
+                </button>
 
                 {/* Mute Toggle */}
                 <button 
@@ -5870,6 +5882,7 @@ const [playerName, setPlayerName] = useState(() => {
                   onOpenProfileStore={() => {
                     sfx.playBlip(540);
                     setPreviewRingId(equippedRing);
+                    setArmoryTab('rings');
                     setIsArmoryOpen(true);
                   }}
                   onUploadDp={() => {
@@ -5941,13 +5954,85 @@ const [playerName, setPlayerName] = useState(() => {
                 <div onClick={() => setIsArmoryOpen(false)} className="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
                 <div className="relative w-full glass-hud rounded-t-3xl sm:rounded-3xl p-4 flex flex-col gap-3 border border-arcade-cyan/30 shadow-2xl z-10 max-h-[94vh] overflow-y-auto">
                   <div className="flex items-center justify-between pb-2 border-b border-white/10">
-                    <h3 className="text-sm font-bold text-white">Ring Armory</h3>
+                    <h3 className="text-sm font-bold text-white">{armoryTab === 'xp' ? 'XP Boost Packs' : 'Ring Armory'}</h3>
                     <button onClick={() => setIsArmoryOpen(false)} className="w-7 h-7 rounded-full glass-pill flex items-center justify-center text-slate-300">
                       <Icon name="x" size={14}/>
                     </button>
                   </div>
 
-                  {(() => {
+                  {/* Mode Switcher: Rings vs XP Packs */}
+                  <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-black/50 border border-white/10">
+                    <button
+                      type="button"
+                      onClick={() => { sfx.playBlip(480); setArmoryTab('rings'); }}
+                      className={py-1.5 rounded-lg text-xs font-extrabold transition-all }
+                    >
+                      VIP Rings
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { sfx.playBlip(540); setArmoryTab('xp'); }}
+                      className={py-1.5 rounded-lg text-xs font-extrabold transition-all flex items-center justify-center gap-1 }
+                    >
+                      <span>⚡ XP Packs</span>
+                    </button>
+                  </div>
+
+                  {armoryTab === 'xp' && (
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-black/45 border border-white/10">
+                        <div>
+                          <div className="text-[11px] text-slate-400 font-semibold">Current Balance</div>
+                          <div className="text-base font-black font-mono text-arcade-emerald">{xp.toLocaleString()} XP</div>
+                        </div>
+                        <span className="text-[10px] font-bold px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                          Instant Top-Up
+                        </span>
+                      </div>
+
+                      {[
+                        { id: 'xp_pack_500', productId: 'xp_pack_500', xp: 500, priceInr: 59, title: 'Starter Spark', tag: 'QUICK BOOST' },
+                        { id: 'xp_pack_750', productId: 'xp_pack_750', xp: 750, priceInr: 79, title: 'Streak Surge', tag: '+12% BONUS' },
+                        { id: 'xp_pack_1000', productId: 'xp_pack_1000', xp: 1000, priceInr: 99, title: 'Vanguard Charge', tag: 'MOST POPULAR' },
+                        { id: 'xp_pack_1600', productId: 'xp_pack_1600', xp: 1600, priceInr: 149, title: 'Sovereign Core', tag: 'PRO PACK' },
+                        { id: 'xp_pack_2200', productId: 'xp_pack_2200', xp: 2200, priceInr: 199, title: 'Mythic Overdrive', tag: 'BEST VALUE' }
+                      ].map((pack) => (
+                        <div
+                          key={pack.id}
+                          className="flex items-center justify-between gap-2.5 p-3 rounded-2xl bg-black/45 border border-white/10"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-sm font-black font-mono text-white">+{pack.xp.toLocaleString()} XP</span>
+                              <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/30">
+                                {pack.tag}
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-slate-400 mt-0.5">{pack.title} • Repeatable</div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              sfx.playBlip(620);
+                              if (window.vvTriggerIapXpPurchase) {
+                                window.vvTriggerIapXpPurchase(pack, (addedXp) => {
+                                  setXp(prev => prev + addedXp);
+                                  sfx.playGoalChime();
+                                });
+                              }
+                            }}
+                            style={{ backgroundColor: '#FACC15', color: '#000000', boxShadow: 'none' }}
+                            className="px-3.5 py-2 rounded-xl text-xs font-extrabold flex-shrink-0 active:scale-95 transition-transform"
+                          >
+                            ₹{pack.priceInr}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {armoryTab === 'rings' && (() => {
                     const activePreview = RING_CATALOG.find(r => r.id === previewRingId) || RING_CATALOG[0];
                     const previewOwned = ownedRings.includes(activePreview.id);
                     const previewEquipped = equippedRing === activePreview.id;
@@ -6096,7 +6181,7 @@ const [playerName, setPlayerName] = useState(() => {
                                 : previewOwned
                                   ? 'bg-arcade-cyan text-black hover:brightness-110'
                                   : isIapRing
-                                    ? 'bg-gradient-to-r from-amber-400 via-orange-500 to-pink-500 text-black shadow-md hover:brightness-110'
+                                    ? 'bg-amber-400 text-black'
                                     : canAfford
                                       ? 'bg-arcade-emerald text-black hover:brightness-110'
                                       : 'bg-white/5 text-slate-300 border border-white/15'
@@ -7265,6 +7350,66 @@ const [playerName, setPlayerName] = useState(() => {
           }
         } else {
           alert(`Google Play Billing SKU "${ring.productId}" (₹${ring.priceInr}) is ready! Run inside the Android app installed from Play Console to open Google Play Billing.`);
+        }
+      } catch (e) {
+        const msg = (e && e.message) ? e.message : String(e || '');
+        if (!/cancel/i.test(msg)) {
+          alert('Google Play Billing: ' + msg);
+        }
+      }
+    };
+  };
+
+  window.vvTriggerIapXpPurchase = function(pack, onCredited) {
+    const modal = document.getElementById('vvParentalGateModal');
+    const label = document.getElementById('vvPgItemLabel');
+    const qEl = document.getElementById('vvPgQuestion');
+    const ansEl = document.getElementById('vvPgAnswer');
+    const errEl = document.getElementById('vvPgError');
+    const btn = document.getElementById('vvPgConfirmBtn');
+    if (!modal) return;
+
+    const a = Math.floor(Math.random() * 6) + 12;
+    const b = Math.floor(Math.random() * 5) + 4;
+    const expected = a * b;
+
+    label.textContent = +\ XP (\) — ₹\;
+    qEl.textContent = \ × \ = ?;
+    ansEl.value = '';
+    errEl.textContent = '';
+    modal.hidden = false;
+    setTimeout(() => ansEl.focus(), 80);
+
+    btn.onclick = async function() {
+      if (parseInt(ansEl.value, 10) !== expected) {
+        errEl.textContent = 'Incorrect answer. Please ask an adult to solve.';
+        return;
+      }
+      modal.hidden = true;
+
+      try {
+        const billing = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BillingPlugin;
+        if (billing && typeof billing.launchBillingFlow === 'function') {
+          if (typeof billing.querySkuDetails === 'function') {
+            await billing.querySkuDetails({ product: pack.productId, type: 'inapp' });
+          }
+          const res = await billing.launchBillingFlow({ product: pack.productId, type: 'inapp' });
+          let parsed = res;
+          if (res && typeof res.value === 'string') {
+            try { parsed = JSON.parse(res.value); } catch (_) { parsed = { raw: res.value }; }
+          }
+          const token = parsed && (parsed.purchaseToken || parsed.token || parsed.transactionId);
+          // Consume immediately so the player can purchase the same XP pack again and again
+          if (token && typeof billing.consumePurchase === 'function') {
+            try { await billing.consumePurchase({ purchaseToken: token }); } catch (_) {}
+          } else if (token && typeof billing.sendAck === 'function') {
+            try { await billing.sendAck({ purchaseToken: token }); } catch (_) {}
+          }
+          if (parsed && (token || parsed.purchaseState === 1 || parsed.purchased || parsed.orderId)) {
+            onCredited(pack.xp);
+          }
+        } else {
+          alert(Google Play Billing SKU "\" (+\ XP for ₹\) is ready! Run inside the Android app installed from Play Console.);
         }
       } catch (e) {
         const msg = (e && e.message) ? e.message : String(e || '');
