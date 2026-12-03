@@ -1,16 +1,34 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
 <script>
 (function() {
+  // Pronunciation helper so standalone homograph verbs are spoken accurately by TTS
+  window.vvNormalizeSpeechText = function(rawText, isPastForm) {
+    const clean = String(rawText || '').trim();
+    if (!clean) return '';
+    // Only adjust standalone single-word verb pronunciations
+    if (!/\s/.test(clean)) {
+      const lower = clean.toLowerCase();
+      if (lower === 'read' && isPastForm) return 'red';
+      if (lower === 'record') return 're-cord';
+      if (lower === 'close') return 'cloze';
+      if (lower === 'live') return 'liv';
+      if (lower === 'tear') return 'tare';
+      if (lower === 'wind') return 'wined';
+    }
+    return clean;
+  };
+
   if (window.AndroidTTS) {
     let activeUtterance = null;
+    let isStopping = false;
 
     window.SpeechSynthesisUtterance = function(text) {
       this.text = text || '';
       this.lang = 'en-IN';
-      this.rate = 0.82;
-      this.pitch = 1.1;
+      this.rate = 0.85;
+      this.pitch = 1.0;
       this.volume = 1;
       this.voice = null;
       this.onstart = null;
@@ -20,6 +38,7 @@
     };
 
     window.__onNativeTTSStart = function() {
+      isStopping = false;
       nativeSynth.speaking = true;
       if (activeUtterance && typeof activeUtterance.onstart === 'function') {
         activeUtterance.onstart();
@@ -27,18 +46,28 @@
     };
 
     window.__onNativeTTSBoundary = function(start, end) {
+      if (isStopping) return;
       if (activeUtterance && typeof activeUtterance.onboundary === 'function') {
-        activeUtterance.onboundary({ charIndex: start, charLength: end - start, name: 'word' });
+        activeUtterance.onboundary({ charIndex: start, charLength: Math.max(1, end - start), name: 'word' });
       }
     };
 
     window.__onNativeTTSEnd = function() {
       nativeSynth.speaking = false;
-      if (activeUtterance && typeof activeUtterance.onend === 'function') {
-        activeUtterance.onend();
-      }
+      const finished = activeUtterance;
       activeUtterance = null;
+      if (!isStopping && finished && typeof finished.onend === 'function') {
+        finished.onend();
+      }
+      isStopping = false;
     };
+
+    const nativeVoices = [
+      { name: 'Indian English (en-IN)', lang: 'en-IN', default: true, localService: true, voiceURI: 'android-en-in' },
+      { name: 'US English (en-US)', lang: 'en-US', default: false, localService: true, voiceURI: 'android-en-us' },
+      { name: 'British English (en-GB)', lang: 'en-GB', default: false, localService: true, voiceURI: 'android-en-gb' },
+      { name: 'Australian English (en-AU)', lang: 'en-AU', default: false, localService: true, voiceURI: 'android-en-au' }
+    ];
 
     const nativeSynth = {
       speaking: false,
@@ -46,28 +75,31 @@
       paused: false,
       onvoiceschanged: null,
       getVoices: function() {
-        return [{
-          name: 'Indian English (Android Native)',
-          lang: 'en-IN',
-          default: true,
-          localService: true,
-          voiceURI: 'android-en-in'
-        }];
+        return nativeVoices;
       },
       speak: function(utterance) {
         if (!utterance) return;
+        isStopping = false;
         activeUtterance = utterance;
         nativeSynth.speaking = true;
-        const rate = Number(utterance.rate) || 0.82;
-        const pitch = Number(utterance.pitch) || 1.1;
-        window.AndroidTTS.speak(String(utterance.text || ''), rate, pitch);
+        const rate = Number(utterance.rate) || 0.85;
+        const pitch = Number(utterance.pitch) || 1.0;
+        const lang = (utterance.voice && utterance.voice.lang) || utterance.lang || 'en-IN';
+        const text = String(utterance.text || '').trim();
+        if (!text) return;
+        if (typeof window.AndroidTTS.speakWithLang === 'function') {
+          window.AndroidTTS.speakWithLang(text, rate, pitch, lang);
+        } else {
+          window.AndroidTTS.speak(text, rate, pitch);
+        }
       },
       cancel: function() {
+        isStopping = true;
         nativeSynth.speaking = false;
         activeUtterance = null;
         window.AndroidTTS.stop();
       },
-      pause: function() { window.AndroidTTS.stop(); },
+      pause: function() { nativeSynth.cancel(); },
       resume: function() {}
     };
 
@@ -3114,7 +3146,7 @@
         if (speechTimerRef.current) clearInterval(speechTimerRef.current);
         setActiveWordIdx(-1);
 
-        const utterance = new SpeechSynthesisUtterance(text);
+        const utterance = new SpeechSynthesisUtterance(window.vvNormalizeSpeechText ? window.vvNormalizeSpeechText(text, false) : text);
         
         const activeVoice = getActiveVoice();
         if (activeVoice) {
@@ -5574,7 +5606,7 @@ const [playerName, setPlayerName] = useState(() => {
         if (isMuted) return;
         const activeVerb = ACTION_VERBS[lastReelIdx];
         const wordToSpeak = (typeof customWord === 'string' && customWord) ? customWord : (activeVerb ? (activeVerb.forms[selectedTense] || activeVerb.forms.base || activeVerb.verb) : '');
-        speakCustom(wordToSpeak);
+        speakCustom(window.vvNormalizeSpeechText ? window.vvNormalizeSpeechText(wordToSpeak, selectedTense === "past") : wordToSpeak);
       };
 
       const speakCustom = (text) => {
@@ -5586,7 +5618,7 @@ const [playerName, setPlayerName] = useState(() => {
         window.speechSynthesis.cancel();
         sfx.playBlip(480);
 
-        const utterance = new SpeechSynthesisUtterance(text);
+        const utterance = new SpeechSynthesisUtterance(window.vvNormalizeSpeechText ? window.vvNormalizeSpeechText(text, false) : text);
         utterance.rate = voiceRate;
         utterance.pitch = voicePitch;
 
