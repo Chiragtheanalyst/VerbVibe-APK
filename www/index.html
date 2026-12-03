@@ -5965,14 +5965,18 @@ const [playerName, setPlayerName] = useState(() => {
                     <button
                       type="button"
                       onClick={() => { sfx.playBlip(480); setArmoryTab('rings'); }}
-                      className={py-1.5 rounded-lg text-xs font-extrabold transition-all }
+                      className={`py-1.5 rounded-lg text-xs font-extrabold transition-all ${
+                        armoryTab === 'rings' ? 'bg-arcade-cyan text-black' : 'text-slate-300 hover:text-white'
+                      }`}
                     >
                       VIP Rings
                     </button>
                     <button
                       type="button"
                       onClick={() => { sfx.playBlip(540); setArmoryTab('xp'); }}
-                      className={py-1.5 rounded-lg text-xs font-extrabold transition-all flex items-center justify-center gap-1 }
+                      className={`py-1.5 rounded-lg text-xs font-extrabold transition-all flex items-center justify-center gap-1 ${
+                        armoryTab === 'xp' ? 'bg-arcade-emerald text-black' : 'text-slate-300 hover:text-white'
+                      }`}
                     >
                       <span>⚡ XP Packs</span>
                     </button>
@@ -7373,8 +7377,8 @@ const [playerName, setPlayerName] = useState(() => {
     const b = Math.floor(Math.random() * 5) + 4;
     const expected = a * b;
 
-    label.textContent = +\ XP (\) — ₹\;
-    qEl.textContent = \ × \ = ?;
+    label.textContent = `+${pack.xp.toLocaleString()} XP (${pack.title}) — ₹${pack.priceInr}`;
+    qEl.textContent = `${a} × ${b} = ?`;
     ansEl.value = '';
     errEl.textContent = '';
     modal.hidden = false;
@@ -7409,7 +7413,7 @@ const [playerName, setPlayerName] = useState(() => {
             onCredited(pack.xp);
           }
         } else {
-          alert(Google Play Billing SKU "\" (+\ XP for ₹\) is ready! Run inside the Android app installed from Play Console.);
+          alert(`Google Play Billing SKU "${pack.productId}" (+${pack.xp} XP for ₹${pack.priceInr}) is ready! Run inside the Android app installed from Play Console.`);
         }
       } catch (e) {
         const msg = (e && e.message) ? e.message : String(e || '');
