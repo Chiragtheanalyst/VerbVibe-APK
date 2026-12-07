@@ -3862,7 +3862,7 @@
                 </div>
 
                 {/* Bottom In-Reel Card (Left Side: stops before Right Action Rail) */}
-                <div className="absolute bottom-2 left-2.5 right-14 max-w-[308px] bg-slate-950/85 backdrop-blur-md border border-white/15 rounded-xl p-2.5 shadow-xl z-20 select-none transition-all">
+                <div className="absolute bottom-2 left-2.5 right-14 max-w-[300px] bg-slate-950/90 backdrop-blur-md border border-white/15 rounded-xl p-2.5 shadow-2xl z-20 select-none transition-all">
                   
                   {/* Top Row: Verb Title, Phonetic, and Equalizer Audio Button */}
                   <div className="flex items-center justify-between mb-1.5">
@@ -3911,7 +3911,7 @@
                   )}
 
                   {/* Compact High-Contrast Meaning Card */}
-                  <div className="bg-slate-900/95 border border-white/15 rounded-lg px-2 py-1 mb-1">
+                  <div className="bg-slate-900/85 border border-white/10 rounded-lg px-2 py-1 mb-1.5">
                     <p className="text-[11px] text-white font-medium leading-tight">
                       <span className="text-cyan-300 font-extrabold uppercase tracking-wider text-[9px] mr-1">Meaning:</span>
                       {verbItem.definition || "To hit something hard with your foot."}
@@ -3923,7 +3923,7 @@
                     onClick={() => speakSentenceWithHighlight(currentSentence)}
                     className="bg-slate-900/80 border border-white/10 rounded-lg px-2 py-1 mb-1 cursor-pointer"
                   >
-                    <p className="text-[9px] font-normal leading-snug text-white drop-shadow-sm">
+                    <p className="text-[9.5px] font-normal leading-snug text-white/95">
                       {currentSentence.trim().split(/\s+/).map((word, wIdx) => {
                         const cleanWord = word.replace(/[^a-zA-Z]/g, '').toLowerCase();
                         const isTargetTenseWord = cleanWord === targetWord.toLowerCase();
@@ -3935,7 +3935,7 @@
                             className={`inline-block transition-colors duration-150 rounded px-1 py-0 mx-0.5 ${
                               isHighlighted
                                 ? 'bg-amber-400 text-slate-950 font-bold px-1 py-0 rounded text-[11px] sm:text-xs shadow-sm'
-                                : isTargetTenseWord ? 'border border-cyan-300 text-cyan-200 font-bold rounded-[4px] px-1 py-[0.5px] bg-cyan-400/20 text-[9px] inline-block'
+                                : isTargetTenseWord ? 'border border-cyan-400/90 text-cyan-200 font-semibold rounded-[4px] px-1 py-[1px] bg-cyan-500/20 text-[9.5px] inline-block'
                                 : 'text-white'
                             }`}
                           >
@@ -3967,7 +3967,7 @@
                               : 'bg-slate-900/95 text-slate-200 border-white/10 hover:bg-slate-800 font-semibold'
                           }`}
                         >
-                          <span className="text-[7.5px] leading-tight block font-semibold">
+                          <span className="text-[8px] leading-tight block font-semibold">
                             {tense.tag}: {tense.label}
                           </span>
                         </button>
@@ -3991,7 +3991,7 @@
                             : 'bg-slate-900/95 text-slate-200 border-white/10 hover:bg-slate-800 font-semibold'
                         }`}
                       >
-                        <span className="text-[7.5px] leading-tight block font-semibold">
+                        <span className="text-[8px] leading-tight block font-semibold">
                           {tenseOptions[2].tag}: {tenseOptions[2].label}
                         </span>
                       </button>
