@@ -1,0 +1,331 @@
+﻿=== VERBS 1 TO 42 (UNIVERSAL ANIME STYLE + CAMERA ANGLES & MOTION) ===
+
+1. kick (kick.mp4)
+Sentence: "I kick the football straight into the net!"
+Prompt: 9:16 vertical anime action video, dynamic low-angle tracking shot. An energetic anime kid wearing a bright jersey charges forward across a sunny green field, winds back one leg, and kicks a football hard straight into the goal net. Net ripples on impact, crisp anime speed lines, vibrant daylight colors, smooth fluid motion, no text, no watermarks.
+
+2. jump (jump.mp4)
+Sentence: "We jump over the rain puddles on our way home."
+Prompt: 9:16 vertical anime video, medium-wide side-tracking shot. Two cheerful anime friends running along a sunlit path after rain, leaping high into the air over sparkling water puddles with arms out for balance. Bright reflections on wet pavement, glistening water droplets, warm anime colors, smooth fluid jump motion, no text, no watermarks.
+
+3. splash (splash.mp4)
+Sentence: "We splash cool water in the pool on a sunny day."
+Prompt: 9:16 vertical anime scene, eye-level dynamic medium shot. Two happy anime kids in a sunlit blue swimming pool swinging their hands through the water to splash cool droplets across the surface. Sparkling water arcs catching bright sunlight, playful expressions, crisp 2D anime animation, smooth water motion, no text, no watermarks.
+
+4. climb (climb.mp4)
+Sentence: "I climb the steep rock wall step by step."
+Prompt: 9:16 vertical anime video, dramatic low-angle shot looking up. A determined anime kid wearing a small backpack grips sturdy rock holds with hands and feet, climbing steadily upward along a steep rocky cliff face. Soft breeze moving hair, bright sky and distant hills below, steady athletic climbing motion, clean anime art style, no text, no watermarks.
+
+5. paint (paint.mp4)
+Sentence: "I paint a bright night sky with glowing stars."
+Prompt: 9:16 vertical anime fantasy clip, over-the-shoulder medium angle. A focused anime artist holding a paintbrush, sweeping strokes across a canvas to paint a deep blue night sky filled with glowing golden and cyan stars. Soft paint sheen, gentle hand motion, warm studio lighting, rich 2D anime illustration style, no text, no watermarks.
+
+6. catch (catch.mp4)
+Sentence: "I catch the flying ball with both hands!"
+Prompt: 9:16 vertical sports anime shot, dynamic medium close-up. An agile anime kid on a sunny field reaching upward with both hands to catch a flying ball cleanly against a bright sky. Crisp focus on hands and ball on impact, subtle motion blur, lively anime animation, no text, no watermarks.
+
+7. balance (balance.mp4)
+Sentence: "You balance carefully on the narrow wooden beam."
+Prompt: 9:16 vertical anime video, slow steady tracking shot. A focused anime kid with arms stretched out to the sides, stepping carefully and staying steady along a narrow wooden balance beam. Calm posture, gentle light across a bright gym floor, smooth controlled motion, clean anime animation, no text, no watermarks.
+
+8. whisper (whisper.mp4)
+Sentence: "I whisper a secret message to my best friend."
+Prompt: 9:16 vertical anime shot, intimate two-shot medium close-up. One anime kid leans slightly closer with a hand cupped beside a friend's ear, whispering softly with a playful grin while the friend listens with wide curious eyes. Soft warm lighting, expressive anime faces, subtle movement, no text, no watermarks.
+
+9. observe (observe.mp4)
+Sentence: "We observe the bright stars through a telescope."
+Prompt: 9:16 vertical anime scene, angled medium shot from behind and beside. Two curious anime friends gathered around a tripod telescope at dusk, taking turns looking closely into the eyepiece toward a starry twilight sky. Soft evening glow, gentle head movements, detailed 2D anime style, no text, no watermarks.
+
+10. assemble (assemble.mp4)
+Sentence: "We assemble a small robot model in science class."
+Prompt: 9:16 vertical anime scene, slightly angled tabletop medium shot. Two anime students sitting at a bright classroom desk, fitting plastic and metal parts together with small tools to build a compact toy robot. Clear finger and hand movements, bright daylight classroom, crisp anime animation, no text, no watermarks.
+
+11. maneuver (maneuver.mp4)
+Sentence: "I maneuver my drone smoothly through the glowing rings."
+Prompt: 9:16 vertical fast-paced anime clip, dynamic tracking shot following a small quadcopter drone. A compact drone with glowing cyan trim banks smoothly and weaves cleanly through floating glowing hoops in an open space while an anime kid holds a controller nearby. Smooth turns, light trails, vibrant anime style, no text, no watermarks.
+
+12. accelerate (accelerate.mp4)
+Sentence: "The sleek race car accelerates down the track."
+Prompt: 9:16 vertical anime action video, low front-quarter tracking shot. A sleek modern anime race car bursts forward along a bright track, rapidly picking up speed as crisp speed lines streak past the background. Spinning wheels, bright sunlight reflections, smooth high-speed anime motion, no text, no watermarks.
+
+13. eat (eat.mp4)
+Sentence: "I eat a warm bowl of noodles for lunch."
+Prompt: 9:16 vertical cute anime scene, slightly high-angle medium shot at a table. A cheerful anime kid sitting at a sunlit table using chopsticks to lift noodles from a warm steaming bowl and take a happy bite. Gentle steam rising, bright inviting colors, smooth eating animation, clean anime style, no text, no watermarks.
+
+14. sleep (sleep.mp4)
+Sentence: "I sleep early so I feel fresh tomorrow morning."
+Prompt: 9:16 vertical calm anime scene, gentle static wide-medium shot. An anime kid lying comfortably in bed under a soft blanket with eyes peacefully closed, chest rising and falling with slow calm breaths. Soft moonlight through a window, quiet cozy bedroom, soothing anime animation, no text, no watermarks.
+
+15. run (run.mp4)
+Sentence: "We run across the park track during our race."
+Prompt: 9:16 vertical anime sports video, fast side-tracking shot. Two energetic anime runners pumping their arms and legs fast side by side along a sunny park running track. Ground dust kicking up lightly, bright morning sun, fluid 2D running stride, no text, no watermarks.
+
+16. walk (walk.mp4)
+Sentence: "I walk along the sunny park path with my dog."
+Prompt: 9:16 vertical anime video, smooth eye-level tracking shot. An anime kid strolling at an easy pace along a tree-lined park path while a friendly dog trots happily beside them. Dappled sunlight through leaves, steady relaxed footsteps, warm anime scenery, no text, no watermarks.
+
+17. wash (wash.mp4)
+Sentence: "We wash our hands with soap before every meal."
+Prompt: 9:16 vertical anime scene, clean close-up over a sink. Anime hands rubbing white soap bubbles under clear running water at a bright sink, rinsing cleanly with sparkling water drops. Fresh bright lighting, clear hand motion, crisp 2D anime style, no text, no watermarks.
+
+18. cook (cook.mp4)
+Sentence: "We cook fluffy pancakes together on Sunday morning."
+Prompt: 9:16 vertical anime kitchen scene, medium shot over a stove and counter. Two happy anime kids wearing aprons cooking golden pancakes in a pan on a bright morning kitchen stove, flipping one neatly with a spatula. Warm morning sunlight, light kitchen steam, cheerful anime animation, no text, no watermarks.
+
+19. draw (draw.mp4)
+Sentence: "I draw a colorful rainbow in my sketchbook."
+Prompt: 9:16 vertical anime scene, top-down angled shot over a desk. An anime kid sitting at a bright desk, moving a colored pencil in smooth curved arcs to draw a vivid rainbow across white sketchbook paper. Clear pencil strokes, bright cheerful colors, smooth anime motion, no text, no watermarks.
+
+20. read (read.mp4)
+Sentence: "I read an exciting adventure book before bed."
+Prompt: 9:16 vertical cozy anime shot, medium close-up by a warm lamp. An anime kid sitting comfortably with an open illustrated book, eyes scanning the pages and turning a page smoothly with an engaged expression. Warm evening lamp light, soft shadows, gentle anime animation, no text, no watermarks.
+
+21. write (write.mp4)
+Sentence: "You write a fun story in your notebook."
+Prompt: 9:16 vertical anime scene, over-the-shoulder close-up shot. An anime student sitting at a bright desk holding a pencil, writing neat lines across a lined notebook page. Smooth wrist movement, soft natural daylight, crisp 2D anime linework, no text, no watermarks.
+
+22. sing (sing.mp4)
+Sentence: "We sing our favorite song together in music class."
+Prompt: 9:16 vertical anime scene, front-facing medium shot. Two cheerful anime friends standing in a bright music room holding lyric sheets, singing together with open joyful expressions and slight rhythm sway. Warm classroom light, lively anime expressions, smooth animation, no text, no watermarks.
+
+23. dance (dance.mp4)
+Sentence: "We dance happily to the upbeat music."
+Prompt: 9:16 vertical lively anime video, energetic medium-wide shot. Two joyful anime kids bouncing and stepping rhythmically to upbeat music in a bright room with cheerful footwork and arm swings. Dynamic upbeat energy, bright colors, smooth dance motion, no text, no watermarks.
+
+24. smile (smile.mp4)
+Sentence: "You smile brightly when you see your friends."
+Prompt: 9:16 vertical anime shot, warm medium close-up at eye level. A friendly anime kid turning toward the camera with a bright, genuine smile and a cheerful wave. Soft sunny outdoor light, gentle breeze in hair, expressive anime portrait animation, no text, no watermarks.
+
+25. cry (cry.mp4)
+Sentence: "The small puppy cries when it loses its toy."
+Prompt: 9:16 vertical cute anime shot, low eye-level close-up. A small anime puppy sitting beside an empty spot on a rug with ears lowered and big shiny tears forming in its eyes, whimpering softly. Soft pastel room light, tender emotional expression, gentle animation, no text, no watermarks.
+
+26. laugh (laugh.mp4)
+Sentence: "We laugh out loud at our friend's funny joke!"
+Prompt: 9:16 vertical anime comedy clip, lively medium two-shot. Two anime friends sitting together laughing heartily with bright eyes and joyful expressions after hearing a funny joke. Warm bright lighting, natural expressive motion, clean 2D anime style, no text, no watermarks.
+
+27. sit (sit.mp4)
+Sentence: "I sit quietly by the window with my book."
+Prompt: 9:16 vertical peaceful anime shot, medium side-angle shot. An anime kid sitting comfortably on a chair beside a bright window holding a closed book, resting calmly in soft daylight. Gentle light outside the window, calm mood, subtle breathing motion, no text, no watermarks.
+
+28. stand (stand.mp4)
+Sentence: "We stand together at the starting line of the race."
+Prompt: 9:16 vertical anime sports shot, low-angle medium-wide shot. Two focused anime runners standing tall and steady side by side at a white starting line on a sunny track, ready for the race to begin. Crisp morning sunlight, determined expressions, clean anime animation, no text, no watermarks.
+
+29. open (open.mp4)
+Sentence: "I open my backpack and take out my notebook."
+Prompt: 9:16 vertical anime shot, medium close-up at a desk. An anime student unzipping and opening a school backpack resting on a desk, reaching inside to pull out a notebook. Clear hand movement, bright study light, smooth 2D anime animation, no text, no watermarks.
+
+30. close (close.mp4)
+Sentence: "You close your notebook after finishing your work."
+Prompt: 9:16 vertical anime shot, medium close-up at a desk. An anime student at a tidy desk gently folding the cover of a notebook shut with one hand after writing. Calm focused lighting, clean smooth motion, crisp anime style, no text, no watermarks.
+
+31. push (push.mp4)
+Sentence: "We push the heavy wooden box across the floor."
+Prompt: 9:16 vertical anime action shot, angled side-medium shot. Two anime kids leaning forward with both hands against a sturdy wooden box, pushing it steadily forward across a smooth floor. Focused effort posture, clear sliding motion, bright lighting, clean anime animation, no text, no watermarks.
+
+32. pull (pull.mp4)
+Sentence: "I pull the rope with all my strength in the game."
+Prompt: 9:16 vertical dynamic anime clip, angled medium action shot. An anime kid leaning back with braced feet, pulling a thick rope firmly with both hands during a friendly tug game. Determined expression, taut rope motion, bright outdoor light, fluid anime animation, no text, no watermarks.
+
+33. throw (throw.mp4)
+Sentence: "I throw the ball straight toward my teammate!"
+Prompt: 9:16 vertical sports anime shot, dynamic three-quarter action angle. An anime kid stepping forward and swinging one arm smoothly to throw a ball forward through the air toward a teammate. Crisp throwing arc, sunny field backdrop, smooth athletic motion, no text, no watermarks.
+
+34. carry (carry.mp4)
+Sentence: "I carry a stack of books to the classroom."
+Prompt: 9:16 vertical anime scene, smooth front-three-quarter tracking shot. An anime student walking steadily down a bright school corridor holding a neat stack of colorful books in both arms. Bright hallway daylight, steady walking motion, clean anime art style, no text, no watermarks.
+
+35. give (give.mp4)
+Sentence: "I give a handmade birthday card to my friend."
+Prompt: 9:16 vertical heartwarming anime shot, medium two-shot at eye level. An anime kid smiling warmly and extending both hands to give a colorful handmade card to a happy friend. Bright cheerful room light, warm friendly expressions, smooth animation, no text, no watermarks.
+
+36. take (take.mp4)
+Sentence: "You take an umbrella before walking into the rain."
+Prompt: 9:16 vertical anime scene, medium shot near an entryway. An anime kid picking up a bright umbrella from a stand and stepping toward an open doorway as gentle rain falls outside. Soft overcast-to-bright contrast, clear hand motion, clean anime style, no text, no watermarks.
+
+37. hold (hold.mp4)
+Sentence: "I hold the glowing lantern carefully in both hands."
+Prompt: 9:16 vertical atmospheric anime shot, medium close-up at twilight. An anime kid holding a warm glowing lantern gently with both hands in soft evening twilight. Warm golden lantern glow illuminating hands and face, calm steady motion, rich anime lighting, no text, no watermarks.
+
+38. look (look.mp4)
+Sentence: "We look at the bright rainbow across the sky."
+Prompt: 9:16 vertical anime scene, low-angle upward-looking shot. Two anime friends standing outdoors looking upward in wonder at a bright rainbow arching across a clear blue sky after rain. Fresh bright daylight, gentle breeze, expressive upward gaze, clean anime style, no text, no watermarks.
+
+39. listen (listen.mp4)
+Sentence: "We listen carefully when our teacher explains the lesson."
+Prompt: 9:16 vertical anime classroom shot, medium shot from the side-front of a desk. Two attentive anime students sitting at a desk looking toward the front of a classroom, listening attentively as a lesson is explained. Bright classroom light, calm focused posture, smooth animation, no text, no watermarks.
+
+40. talk (talk.mp4)
+Sentence: "I talk with my friends during the school break."
+Prompt: 9:16 vertical lively anime scene, casual medium two-shot. Two anime friends sitting together at a bright table chatting happily with animated hand gestures and friendly expressions during a break. Warm sunlit daytime mood, natural conversational motion, crisp anime animation, no text, no watermarks.
+
+41. play (play.mp4)
+Sentence: "We play football in the park every afternoon."
+Prompt: 9:16 vertical energetic anime clip, wide-to-medium dynamic tracking shot. A group of cheerful anime kids running and passing a football across a sunny green park lawn in the afternoon. Golden afternoon sunlight, lively movement, vibrant anime colors, no text, no watermarks.
+
+42. help (help.mp4)
+Sentence: "I help my friend carry the heavy boxes."
+Prompt: 9:16 vertical friendly anime scene, medium shot at eye level. An anime kid stepping up beside a friend to lift and carry a box together smoothly. Bright helpful mood, clear cooperative motion, crisp 2D anime style, no text, no watermarks.
+
+=== VERBS 43 TO 82 (UNIVERSAL ANIME STYLE + CAMERA ANGLES & MOTION) ===
+
+43. stretch (stretch.mp4)
+Sentence: "I stretch my arms high above my head every morning."
+Prompt: 9:16 vertical anime morning scene, slightly low front-medium shot. An anime kid standing by a bright sunlit window, stretching both arms high overhead with a relaxed morning posture and gentle torso lift. Warm morning sunbeams, fresh bright colors, smooth stretching motion, no text, no watermarks.
+
+44. leap (leap.mp4)
+Sentence: "We leap across the narrow stream in the forest."
+Prompt: 9:16 vertical anime adventure clip, dynamic side-tracking shot. Two anime friends running up to a narrow sparkling stream in a green forest and leaping cleanly across the water from bank to bank. Sunlight on water, lush green foliage, smooth athletic leap motion, no text, no watermarks.
+
+45. slide (slide.mp4)
+Sentence: "We slide down the smooth playground slide together."
+Prompt: 9:16 vertical anime playground scene, angled side-tracking shot following the chute. Two happy anime kids sliding smoothly down a bright playground slide on a sunny day with raised hands and big smiles. Bright daytime colors, smooth sliding motion, clean 2D anime animation, no text, no watermarks.
+
+46. skate (skate.mp4)
+Sentence: "I skate around the park on my roller skates."
+Prompt: 9:16 vertical anime clip, smooth low-angle tracking shot. An anime kid wearing roller skates gliding steadily along a paved park path with rhythmic weight shifts and arms out for balance. Sunny park trees, smooth rolling motion, crisp anime style, no text, no watermarks.
+
+47. swim (swim.mp4)
+Sentence: "We swim across the clear blue pool every weekend."
+Prompt: 9:16 vertical anime underwater-to-surface shot, smooth tracking angle. Two anime kids swimming forward across a clear blue swimming pool with coordinated arm strokes and kicking legs. Sparkling blue water light, gentle bubbles, fluid swimming motion, no text, no watermarks.
+
+48. dive (dive.mp4)
+Sentence: "You dive cleanly into the deep swimming pool."
+Prompt: 9:16 vertical anime sports shot, angled side shot looking toward the pool. An anime swimmer launching forward and diving cleanly headfirst from the pool edge into sparkling blue water with a neat entry splash. Bright sunlit pool, crisp water droplets, smooth dive trajectory, no text, no watermarks.
+
+49. row (row.mp4)
+Sentence: "We row our wooden boat across the calm lake."
+Prompt: 9:16 vertical anime scenic clip, wide-medium side shot over calm water. Two anime kids sitting inside a small wooden rowboat on a calm lake, pulling wooden oars back and forth together to glide across the water. Gentle water ripples, soft daylight reflections, smooth rowing motion, no text, no watermarks.
+
+50. build (build.mp4)
+Sentence: "We build a tall tower using colorful blocks."
+Prompt: 9:16 vertical anime scene, slightly angled tabletop medium shot. Two anime kids sitting at a table stacking colorful interlocking blocks one by one to build a tall tower. Focused hand placement, bright room lighting, steady stacking motion, clean anime style, no text, no watermarks.
+
+51. fix (fix.mp4)
+Sentence: "I fix my broken bicycle chain with a small wrench."
+Prompt: 9:16 vertical anime scene, close-up three-quarter shot near a bicycle wheel. An anime kid kneeling beside a bicycle, using a small metal wrench carefully to adjust and fix the chain on the sprocket. Clear mechanical hand motion, bright outdoor light, crisp anime animation, no text, no watermarks.
+
+52. mix (mix.mp4)
+Sentence: "I mix milk and flour in a bowl to make pancakes."
+Prompt: 9:16 vertical anime kitchen shot, angled close-up over a mixing bowl. An anime kid holding a whisk and stirring milk and flour smoothly inside a bowl on a kitchen counter until blended. Warm kitchen light, gentle circular whisk motion, appetizing anime art style, no text, no watermarks.
+
+53. squeeze (squeeze.mp4)
+Sentence: "I squeeze fresh lemon juice into my glass of water."
+Prompt: 9:16 vertical anime close-up shot at eye level. Anime hands pressing a bright yellow lemon half firmly to squeeze fresh juice drops into a clear glass of water. Sparkling liquid drops, fresh bright daylight, clear squeezing motion, crisp 2D anime style, no text, no watermarks.
+
+54. measure (measure.mp4)
+Sentence: "You measure the length of the paper with a ruler."
+Prompt: 9:16 vertical anime scene, top-down angled close-up over a desk. An anime student aligning a clear ruler along the edge of a sheet of paper on a desk, checking the measurement carefully. Bright study light, neat hand positioning, clean anime animation, no text, no watermarks.
+
+55. test (test.mp4)
+Sentence: "We test our paper airplane in the open field."
+Prompt: 9:16 vertical anime outdoor shot, dynamic three-quarter tracking shot. Two anime kids standing in an open sunny field as one launches a folded paper airplane forward, watching it glide smoothly through the air. Bright blue sky, green grass, smooth gliding flight motion, no text, no watermarks.
+
+56. record (record.mp4)
+Sentence: "I record a short video of the sunset on my phone."
+Prompt: 9:16 vertical anime scenic shot, over-the-shoulder medium close-up. An anime kid holding a smartphone steadily in both hands, aiming the camera toward a glowing orange sunset over distant hills. Warm golden sunset light, calm steady framing, rich anime atmosphere, no text, no watermarks.
+
+57. search (search.mp4)
+Sentence: "We search the room for my missing notebook."
+Prompt: 9:16 vertical anime scene, medium room shot with gentle camera movement. Two anime kids looking around a bright bedroom, checking under a desk and lifting a cushion while searching for a missing notebook. Curious expressions, neat room lighting, active searching motion, no text, no watermarks.
+
+58. collect (collect.mp4)
+Sentence: "I collect fallen autumn leaves in a small basket."
+Prompt: 9:16 vertical anime nature clip, medium low-angle shot in a park. An anime kid bending down on a sunny path, picking up colorful fallen leaves and placing them into a small woven basket. Warm autumn tones, gentle bending and gathering motion, clean anime style, no text, no watermarks.
+
+59. arrange (arrange.mp4)
+Sentence: "You arrange your books neatly on the study shelf."
+Prompt: 9:16 vertical anime scene, medium shot beside a wooden bookshelf. An anime student placing colorful books neatly upright in a row along a wooden study shelf. Tidy bright room lighting, smooth placing motion, crisp 2D anime animation, no text, no watermarks.
+
+60. compare (compare.mp4)
+Sentence: "We compare our two drawings side by side."
+Prompt: 9:16 vertical anime scene, medium two-shot over a desk. Two anime students holding two colorful drawings side by side on a desk, looking closely from one drawing to the other to compare them. Bright classroom daylight, expressive curious glances, smooth animation, no text, no watermarks.
+
+61. explain (explain.mp4)
+Sentence: "I explain the game rules to my new friend."
+Prompt: 9:16 vertical anime scene, friendly medium two-shot. An anime kid gesturing clearly with one hand while explaining game pieces on a table to a smiling new friend listening attentively. Warm bright daylight, clear expressive gestures, smooth anime animation, no text, no watermarks.
+
+62. describe (describe.mp4)
+Sentence: "You describe the glowing castle from your dream."
+Prompt: 9:16 vertical anime fantasy-tinged shot, expressive medium close-up. An anime kid speaking animatedly with open hand gestures, describing a glowing castle with a soft dreamy shimmer floating in the background. Warm imaginative lighting, lively expressions, clean anime animation, no text, no watermarks.
+
+63. encourage (encourage.mp4)
+Sentence: "We encourage our teammate to keep running to the finish line!"
+Prompt: 9:16 vertical anime sports shot, energetic medium-wide angle from the side. Two anime teammates cheering and clapping enthusiastically from the edge of a track to encourage a runner ahead. Bright sunny outdoor light, uplifting energy, lively anime motion, no text, no watermarks.
+
+64. challenge (challenge.mp4)
+Sentence: "I challenge my friend to a friendly race across the park!"
+Prompt: 9:16 vertical anime clip, dynamic medium two-shot in a park. A playful anime kid pointing forward along a sunny park path with a confident grin, challenging a friend to a friendly race. Bright outdoor sunlight, energetic pose, crisp anime animation, no text, no watermarks.
+
+65. explore (explore.mp4)
+Sentence: "We explore the quiet forest trail with a flashlight."
+Prompt: 9:16 vertical anime adventure shot, three-quarter tracking shot along a trail. Two anime kids walking forward along a shaded forest path, shining a bright flashlight beam ahead as they explore around them. Soft dappled forest light and flashlight beam, steady walking motion, clean anime style, no text, no watermarks.
+
+66. navigate (navigate.mp4)
+Sentence: "You navigate through the forest using a paper map."
+Prompt: 9:16 vertical anime adventure shot, medium shot from slightly above and beside. An anime kid holding open a folded paper map in both hands, looking at the map and checking the path ahead on a forest trail. Lush greenery, focused navigation motion, crisp anime style, no text, no watermarks.
+
+67. calculate (calculate.mp4)
+Sentence: "I calculate the total score at the end of our game."
+Prompt: 9:16 vertical anime scene, angled medium close-up at a table. An anime student writing numbers carefully with a pencil on a notepad while working out a score total. Bright friendly light, steady writing and thinking motion, clean 2D anime animation, no text, no watermarks.
+
+68. experiment (experiment.mp4)
+Sentence: "We experiment with blue and yellow paint to make green."
+Prompt: 9:16 vertical anime art-lab shot, close-up over a paint palette and hands. Two anime kids mixing blue and yellow paint together on a palette with a brush as green paint appears. Bright studio lighting, smooth stirring motion, vibrant anime colors, no text, no watermarks.
+
+69. demonstrate (demonstrate.mp4)
+Sentence: "I demonstrate how to fold a paper boat."
+Prompt: 9:16 vertical anime scene, slightly high-angle medium close-up over a table. An anime kid folding a crisp sheet of blue paper step by step on a table to show how to make a paper boat. Clear finger folding movements, bright light, smooth anime animation, no text, no watermarks.
+
+70. investigate (investigate.mp4)
+Sentence: "We investigate the strange footprints in the garden."
+Prompt: 9:16 vertical anime mystery-adventure shot, low-angle medium shot on garden soil. Two curious anime kids leaning down and holding a magnifying glass close to clear footprints in soft garden earth. Bright sunny garden light, careful inspection motion, clean anime animation, no text, no watermarks.
+
+71. collaborate (collaborate.mp4)
+Sentence: "We collaborate on our group poster for science class."
+Prompt: 9:16 vertical anime classroom shot, overhead-angled medium group shot around a table. Three anime students working together around a large poster board on a desk, sharing markers and coloring different sections together. Bright classroom daylight, active teamwork motion, crisp anime style, no text, no watermarks.
+
+72. discover (discover.mp4)
+Sentence: "We discover a hidden waterfall behind the tall trees!"
+Prompt: 9:16 vertical anime adventure clip, wide-to-medium reveal shot in lush woods. Two anime explorers parting green branches to reveal a sparkling waterfall cascading down rocks in a sunlit forest clearing. Bright mist and sunlight, amazed expressions, smooth reveal motion, no text, no watermarks.
+
+73. analyze (analyze.mp4)
+Sentence: "We analyze the tiny water drops under a microscope."
+Prompt: 9:16 vertical anime science shot, medium close-up at a lab desk. An anime student leaning close to a microscope eyepiece on a bright desk, adjusting the focus carefully to examine a sample slide. Crisp laboratory lighting, focused steady motion, clean 2D anime animation, no text, no watermarks.
+
+74. question (question.mp4)
+Sentence: "I question how airplanes stay up in the sky."
+Prompt: 9:16 vertical anime classroom shot, medium shot from a slight side angle. An anime student sitting at a desk raising one hand thoughtfully with a curious expression while looking upward toward the sky outside. Bright classroom light, gentle thoughtful movement, clean anime style, no text, no watermarks.
+
+75. imagine (imagine.mp4)
+Sentence: "I imagine flying high above the clouds on a dragon!"
+Prompt: 9:16 vertical anime fantasy shot, medium close-up by a window with soft dream transition. An anime kid gazing daydreaming beside a bright window as a gentle golden daydream shifts to flying high above white clouds on a friendly dragon. Soft sky colors, soaring flight motion, clean anime animation, no text, no watermarks.
+
+76. create (create.mp4)
+Sentence: "You create a colorful comic book with your own characters."
+Prompt: 9:16 vertical anime creative shot, angled medium shot over a desk. An anime kid sitting at a desk drawing and coloring comic panels on paper surrounded by colored markers. Bright cheerful lighting, creative drawing motion, crisp 2D anime linework, no text, no watermarks.
+
+77. transform (transform.mp4)
+Sentence: "A small caterpillar transforms into a bright butterfly!"
+Prompt: 9:16 vertical anime nature clip, close-up macro-style shot on a green branch. A small caterpillar on a leafy branch smoothly transforming through a soft glowing light into a bright colorful butterfly that gently flaps its wings. Soft sunlight, magical yet natural anime motion, no text, no watermarks.
+
+78. connect (connect.mp4)
+Sentence: "I connect the battery wires to light up the small bulb."
+Prompt: 9:16 vertical anime science close-up, angled shot over a workbench. Anime hands connecting two colored wires onto a small battery terminal so a tiny bulb lights up with a warm glow. Clear hand contact, bright workbench light, smooth animation, no text, no watermarks.
+
+79. develop (develop.mp4)
+Sentence: "We develop our coding skills by practicing every day."
+Prompt: 9:16 vertical anime scene, over-the-shoulder medium shot at a laptop desk. Two anime students sitting at a desk typing on a laptop keyboard as a simple colorful game animation runs smoothly on the screen. Bright study light, steady typing motion, clean anime animation, no text, no watermarks.
+
+80. achieve (achieve.mp4)
+Sentence: "You achieve your goal when you finish all your lessons!"
+Prompt: 9:16 vertical anime celebration shot, medium shot at a bright desk. A joyful anime student sitting at a desk with a finished notebook raising both arms in celebration with a bright smile. Warm uplifting daylight, celebratory motion, crisp 2D anime animation, no text, no watermarks.
+
+81. protect (protect.mp4)
+Sentence: "I protect my books from the rain inside my bag."
+Prompt: 9:16 vertical anime scene, medium close-up under falling rain. An anime kid carefully zipping a waterproof school bag shut over stacked books as gentle raindrops fall around them. Cool rain contrast with warm bag colors, clear protective motion, clean anime style, no text, no watermarks.
+
+82. rescue (rescue.mp4)
+Sentence: "We rescue the little kitten stuck on the high branch!"
+Prompt: 9:16 vertical anime heartwarming clip, low-to-eye-level medium shot by a tree. Two anime kids using a sturdy step-stool beside a leafy tree to gently lift and rescue a small kitten down from a low branch. Warm sunny outdoor light, caring rescue motion, clean anime animation, no text, no watermarks.

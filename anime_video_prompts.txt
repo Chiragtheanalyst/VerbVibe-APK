@@ -1,0 +1,88 @@
+﻿STYLE PREFIX (prepend to every prompt):
+Vibrant 2D modern anime style, clean cel-shaded linework, bright daylight colors, smooth character animation, vertical 9:16 framing, no text, no watermarks, child-friendly.
+
+--- 1 TO 42 ---
+01. kick (kick.mp4): A young anime boy kicks a football hard straight into a net on a sunny green field.
+02. jump (jump.mp4): Two cheerful anime kids jump high over shiny rain puddles on a paved path after rain.
+03. splash (splash.mp4): Two happy anime friends splash sparkling clear water with their hands in a sunny swimming pool.
+04. climb (climb.mp4): An anime kid climbs steadily up a colorful indoor rock-climbing wall using hands and feet.
+05. paint (paint.mp4): An anime girl paints a bright night sky with glowing stars on a sketchbook using a paintbrush.
+06. catch (catch.mp4): An anime kid leaps slightly and catches a flying ball cleanly with both hands in a park.
+07. balance (balance.mp4): An anime kid walks slowly with arms stretched out, balancing carefully on a low wooden balance beam.
+08. whisper (whisper.mp4): An anime student cups one hand beside a classmate's ear, whispering a secret with a gentle smile.
+09. observe (observe.mp4): Two curious anime kids look closely at bright stars and the moon through a telescope at dusk.
+10. assemble (assemble.mp4): Two anime students assemble parts of a small toy robot together at a classroom science desk.
+11. maneuver (maneuver.mp4): An anime kid uses a handheld controller to steer a sleek small drone smoothly through glowing hoops.
+12. accelerate (accelerate.mp4): A sleek futuristic anime race car accelerates fast down a bright track with speed lines.
+13. eat (eat.mp4): A happy anime kid eats a warm bowl of noodles with chopsticks at a sunlit wooden table.
+14. sleep (sleep.mp4): An anime kid sleeps peacefully with eyes closed under a cozy blanket in a softly lit bedroom.
+15. run (run.mp4): Two energetic anime kids run fast side by side along a sunny park running track.
+16. walk (walk.mp4): An anime kid walks calmly along a tree-lined sunny park path alongside a friendly puppy.
+17. wash (wash.mp4): An anime kid washes hands with bubbly white soap and clear running water at a bright sink.
+18. cook (cook.mp4): Two anime kids in aprons flip golden fluffy pancakes on a pan in a warm bright kitchen.
+19. draw (draw.mp4): An anime kid draws a bright colorful rainbow on white paper using crayons at a sunny desk.
+20. read (read.mp4): An anime kid sits comfortably by a window reading an open illustrated adventure book.
+21. write (write.mp4): An anime student writes neatly in a lined notebook with a pencil at a bright study desk.
+22. sing (sing.mp4): Two cheerful anime kids sing happily together holding sheet music in a sunny music classroom.
+23. dance (dance.mp4): Two joyful anime kids dance energetically to upbeat music in a bright room with musical notes floating.
+24. smile (smile.mp4): Close-up of a friendly anime kid smiling warmly and brightly while waving to friends.
+25. cry (cry.mp4): A cute small anime puppy sits beside a dropped chew toy with big teary eyes whimpering softly.
+26. laugh (laugh.mp4): Two anime friends laugh out loud joyfully together on a sunny park bench.
+27. sit (sit.mp4): An anime kid sits calmly on a wooden chair beside a sunlit window holding a book.
+28. stand (stand.mp4): Two anime kids stand upright and ready at the white starting line of a sunny running track.
+29. open (open.mp4): An anime student unzips and opens a school backpack on a desk, taking out a notebook.
+30. close (close.mp4): An anime student neatly closes a hardcover notebook on a wooden classroom desk.
+31. push (push.mp4): Two anime kids lean forward and push a heavy wooden crate together across a smooth floor.
+32. pull (pull.mp4): An anime kid leans back and pulls a thick braided rope with both hands during a friendly game.
+33. throw (throw.mp4): An anime kid winds up and throws a ball smoothly through the air toward a teammate.
+34. carry (carry.mp4): An anime student walks down a bright school hallway carrying a neat stack of colorful books.
+35. give (give.mp4): An anime girl smiles and hands a colorful wrapped birthday card to her happy friend.
+36. take (take.mp4): An anime kid picks up a bright yellow umbrella from a stand before stepping out into gentle rain.
+37. hold (hold.mp4): An anime kid holds a warm glowing paper lantern carefully with both hands at twilight.
+38. look (look.mp4): Two anime kids look up in wonder at a bright rainbow arching across a blue sky after rain.
+39. listen (listen.mp4): An attentive anime student leans forward at a desk, listening carefully as a teacher speaks at the board.
+40. talk (talk.mp4): Two anime friends sit at a lunch table talking animatedly and smiling during school break.
+41. play (play.mp4): Several anime kids play an energetic game of football together on a sunny grassy park field.
+42. help (help.mp4): An anime kid helps a friend lift and carry a stack of cardboard boxes up a doorstep.
+
+--- 43 TO 82 ---
+43. stretch (stretch.mp4): An anime kid stands on a sunny morning balcony stretching both arms high overhead.
+44. leap (leap.mp4): An anime kid takes a big athletic leap across a sparkling narrow forest stream.
+45. slide (slide.mp4): Two laughing anime kids slide smoothly down a bright playground slide on a sunny day.
+46. skate (skate.mp4): An anime kid glides smoothly along a paved park pathway wearing colorful roller skates.
+47. swim (swim.mp4): An anime kid swims steadily forward with clean freestyle strokes across a clear blue pool.
+48. dive (dive.mp4): An anime kid dives cleanly headfirst from a low poolside edge into sparkling blue water.
+49. row (row.mp4): Two anime kids sit in a small wooden rowboat, pulling oars together across a calm lake.
+50. build (build.mp4): Two anime kids build a tall colorful castle tower using interlocking toy blocks on a table.
+51. fix (fix.mp4): An anime kid kneels beside an overturned bicycle, fixing the chain with a small metal wrench.
+52. mix (mix.mp4): An anime kid uses a whisk to mix milk and flour smoothly inside a glass mixing bowl.
+53. squeeze (squeeze.mp4): Close-up of anime hands squeezing a fresh yellow lemon half over a glass of clear water.
+54. measure (measure.mp4): An anime student uses a clear plastic ruler to measure the length of a sheet of paper on a desk.
+55. test (test.mp4): Two anime kids launch a folded paper airplane in an open grassy field to test how far it flies.
+56. record (record.mp4): An anime kid holds up a smartphone steadily to record a glowing orange sunset over hills.
+57. search (search.mp4): Two anime kids search around a tidy bedroom, looking under a desk and behind cushions for a notebook.
+58. collect (collect.mp4): An anime kid bends down in a sunlit park to collect colorful fallen autumn leaves into a small basket.
+59. arrange (arrange.mp4): An anime kid arranges colorful books neatly in size order on a wooden bedroom shelf.
+60. compare (compare.mp4): Two anime students hold two colorful drawings side by side on a desk, comparing details.
+61. explain (explain.mp4): An anime kid points to game cards on a table while explaining the rules clearly to a friend.
+62. describe (describe.mp4): An anime kid gestures expressively with hands while describing a glowing castle in the clouds.
+63. encourage (encourage.mp4): An anime kid claps and cheers excitedly from the sideline to encourage a running teammate.
+64. challenge (challenge.mp4): An anime kid points playfully toward the park path, challenging a friend to a friendly race.
+65. explore (explore.mp4): Two anime kids walk along a lush forest trail shining a bright flashlight ahead in curiosity.
+66. navigate (navigate.mp4): An anime kid holds an open folded paper map and looks ahead to navigate a winding forest trail.
+67. calculate (calculate.mp4): An anime student writes numbers with a pencil on a notepad, calculating a game score.
+68. experiment (experiment.mp4): Two anime students mix blue and yellow paint drops on a palette in art class, watching green appear.
+69. demonstrate (demonstrate.mp4): An anime kid folds a crisp sheet of blue paper step by step on a table to demonstrate making a paper boat.
+70. investigate (investigate.mp4): Two anime kids crouch in a sunny garden using a magnifying glass to investigate footprints in the soil.
+71. collaborate (collaborate.mp4): Three anime students work together around a large table drawing and coloring a science poster.
+72. discover (discover.mp4): Two anime hikers part green leaves and discover a sparkling hidden waterfall in a sunny forest.
+73. analyze (analyze.mp4): An anime student looks carefully into a microscope eyepiece examining a glass slide in a bright lab.
+74. question (question.mp4): An anime student raises one hand thoughtfully in class while looking up at a model airplane.
+75. imagine (imagine.mp4): An anime kid gazes daydreaming out a window as a soft thought-cloud shows flying above clouds on a dragon.
+76. create (create.mp4): An anime kid draws and colors original comic-book panels on a desk surrounded by markers.
+77. transform (transform.mp4): A glowing chrysalis on a green leaf opens smoothly as a bright colorful butterfly emerges and spreads its wings.
+78. connect (connect.mp4): Close-up of anime hands connecting two colored wires to a small battery and lighting up a tiny bulb.
+79. develop (develop.mp4): An anime kid types at a laptop screen as a small animated game character improves on screen.
+80. achieve (achieve.mp4): A joyful anime student raises both arms in celebration at a desk with a completed gold-star chart.
+81. protect (protect.mp4): An anime kid carefully zips up a waterproof backpack cover to protect school books from falling rain.
+82. rescue (rescue.mp4): Two anime kids use a sturdy wooden step-stool to gently rescue a cute little kitten from a low tree branch.

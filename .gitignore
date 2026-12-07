@@ -7,3 +7,5 @@ www/vendor/
 *.keystore
 .env
 .env.*
+
+*.bak
