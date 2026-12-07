@@ -3192,63 +3192,6 @@
       const [activeWordIdx, setActiveWordIdx] = useState(-1);
       const speechTimerRef = useRef(null);
       const [selectedTense, setSelectedTense] = useState('present'); // 'present', 'past', 'continuous'
-      useEffect(() => {
-      }, [activeReelIdx]);
-
-        setTimeout(() => {
-          if (finalized) return;
-          try {
-            const rec = new SpeechRec();
-            activeRecRef.current = rec;
-            rec.lang = 'en-IN';
-            rec.interimResults = true;
-            rec.maxAlternatives = 5;
-
-            rec.onresult = (event) => {
-              for (let r = 0; r < event.results.length; r++) {
-                for (let a = 0; a < event.results[r].length; a++) {
-                  const rawT = event.results[r][a].transcript.toLowerCase().trim();
-                  if (rawT && !heardCandidates.includes(rawT)) {
-                    heardCandidates.unshift(rawT);
-                  }
-                }
-              }
-              const lastIdx = event.results.length - 1;
-              const isFinal = lastIdx >= 0 && Boolean(event.results[lastIdx].isFinal);
-              const quickMatch = heardCandidates.find(phrase => {
-                if (targets.some(t => isClosePronunciation(phrase, t))) return true;
-                return phrase.split(/\s+/).some(w => targets.some(t => isClosePronunciation(w, t)));
-              });
-              if (quickMatch || isFinal) {
-                finishEvaluation();
-              }
-            };
-
-            rec.onerror = (e) => {
-              errorCode = (e && e.error) ? e.error : 'unknown';
-              if (errorCode !== 'no-speech' && heardCandidates.length === 0) {
-                finishEvaluation();
-              }
-            };
-
-            rec.onend = () => {
-              if (!finalized && heardCandidates.length > 0) {
-                finishEvaluation();
-              }
-            };
-
-            rec.start();
-
-            // Strict 5-second ceiling: never listens longer than 5 seconds
-            listenTimeoutRef.current = setTimeout(() => {
-              finishEvaluation();
-            }, 5000);
-          } catch (err) {
-            errorCode = 'start-error';
-            finishEvaluation();
-          }
-        }, 80);
-      };
 
       // Reset selectedTense to 'present' when activeReelIdx changes
       useEffect(() => {
