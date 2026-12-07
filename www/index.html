@@ -3813,7 +3813,35 @@
                     <p className="text-[11px] sm:text-xs font-medium leading-relaxed text-white drop-shadow-sm">
                       {currentSentence.trim().split(/\s+/).map((word, wIdx) => {
                         const cleanWord = word.replace(/[^a-zA-Z]/g, '').toLowerCase();
-                        const isTargetTenseWord = cleanWord === targetWord.toLowerCase();
+                        const baseForm = String((verbItem.forms && verbItem.forms.base) || verbItem.v1 || verbItem.verb || '').replace(/[^a-zA-Z]/g, '').toLowerCase();
+                        const thirdPersonS = baseForm
+                          ? (baseForm.endsWith('y') && !/[aeiou]y$/.test(baseForm)
+                              ? baseForm.slice(0, -1) + 'ies'
+                              : /(s|sh|ch|x|z|o)$/.test(baseForm)
+                                ? baseForm + 'es'
+                                : baseForm + 's')
+                          : '';
+                        const validVerbForms = new Set(
+                          [
+                            targetWord,
+                            baseForm,
+                            thirdPersonS,
+                            verbItem.verb,
+                            verbItem.v1,
+                            verbItem.v2,
+                            verbItem.vIng,
+                            verbItem.forms && verbItem.forms.base,
+                            verbItem.forms && verbItem.forms.past,
+                            verbItem.forms && verbItem.forms.continuous,
+                            verbItem.forms && verbItem.forms.presentParticiple,
+                            verbItem.highlightWords && verbItem.highlightWords.base,
+                            verbItem.highlightWords && verbItem.highlightWords.past,
+                            verbItem.highlightWords && verbItem.highlightWords.continuous
+                          ]
+                            .filter(Boolean)
+                            .map(w => String(w).replace(/[^a-zA-Z]/g, '').toLowerCase())
+                        );
+                        const isTargetTenseWord = Boolean(cleanWord) && validVerbForms.has(cleanWord);
                         const isHighlighted = activeWordIdx === wIdx;
 
                         return (
