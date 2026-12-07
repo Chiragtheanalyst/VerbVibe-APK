@@ -3650,79 +3650,58 @@
                 </div>
 
                 {/* Bottom In-Reel Card (Left Side: stops before Right Action Rail) */}
-                <div className="absolute bottom-3 left-2.5 right-[76px] max-w-[320px] bg-[#070e1a]/92 backdrop-blur-md border border-white/10 rounded-2xl px-3.5 py-3 shadow-2xl z-20 select-none transition-all">
+                <div className="absolute bottom-2 left-2.5 right-14 max-w-[320px] bg-slate-950/50 backdrop-blur-sm border border-white/10 rounded-xl p-2.5 shadow-lg z-20 select-none transition-all">
 
-                  {/* Top Row: Verb Title, IPA, and Circular Equalizer Button */}
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <div className="flex items-baseline gap-2 min-w-0">
-                      <h2 className="text-[17px] font-black tracking-wide text-white leading-none">
+                  {/* Top Row: Verb Title, Phonetic, and Equalizer Audio Button */}
+                  <div className="flex items-center justify-between mb-1.5">
+                    <div className="flex items-baseline gap-2">
+                      <h2 className="text-lg font-black tracking-wide text-white drop-shadow-sm">
                         {verbItem.verb.toUpperCase()}
                       </h2>
-                      <span className="text-[12px] font-mono text-slate-300/95 leading-none truncate">
-                        {verbItem.phonetic || verbItem.ipa}
+                      <span className="text-[11px] text-slate-300 font-mono">
+                        {verbItem.phonetic || `/${verbItem.verb.toLowerCase()}/`}
                       </span>
                     </div>
 
+                    {/* Audio pill button with colorful equalizer bars */}
                     <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        speakWord();
-                      }}
-                      className="w-8 h-8 shrink-0 rounded-full bg-[#0b1526] border border-white/10 flex items-center justify-center hover:border-[#22d3ee]/60 active:scale-95 transition-all"
-                      title="Listen to word"
+                      onClick={() => speakSentenceWithHighlight(currentSentence)}
+                      className="flex items-center gap-0.5 bg-black/40 border border-white/10 px-2 py-0.5 rounded-full hover:bg-black/60 transition"
+                      title="Play Sentence Audio"
                     >
-                      <span className="flex items-center gap-[2.5px] h-3.5">
-                        <span className="w-[2px] h-2 bg-[#22d3ee] rounded-full"></span>
-                        <span className="w-[2px] h-3.5 bg-rose-400 rounded-full"></span>
-                        <span className="w-[2px] h-2.5 bg-amber-300 rounded-full"></span>
-                        <span className="w-[2px] h-2 bg-[#22d3ee] rounded-full"></span>
-                      </span>
+                      <span className={`w-0.5 h-2 rounded-full bg-cyan-400 ${(isSpeaking || activeWordIdx !== -1) && activeReelIdx === idx ? 'animate-bounce' : ''}`} />
+                      <span className={`w-0.5 h-3 rounded-full bg-rose-500 ${(isSpeaking || activeWordIdx !== -1) && activeReelIdx === idx ? 'animate-bounce delay-75' : ''}`} />
+                      <span className={`w-0.5 h-3.5 rounded-full bg-cyan-300 ${(isSpeaking || activeWordIdx !== -1) && activeReelIdx === idx ? 'animate-bounce delay-150' : ''}`} />
+                      <span className={`w-0.5 h-2 rounded-full bg-amber-400 ${(isSpeaking || activeWordIdx !== -1) && activeReelIdx === idx ? 'animate-bounce' : ''}`} />
                     </button>
                   </div>
 
-                  {/* Action / Meaning Line */}
-                  <p className="text-[10.5px] leading-snug text-white/95 mb-2.5">
-                    <span className="font-bold text-white mr-1">Action:</span>
-                    <span className="text-slate-100">{verbItem.meaning || verbItem.definition}</span>
+                  {/* Action definition */}
+                  <p className="text-[10px] text-slate-300/90 mb-1.5 leading-tight line-clamp-2">
+                    <span className="text-white font-semibold">Action: </span>
+                    {verbItem.definition || verbItem.meaning || "To strike out strongly with your foot to propel an object forward!"}
                   </p>
 
-                  {/* Recessed Sentence Box with Cyan Rectangular Verb Box */}
-                  <div className="bg-[#050a12]/95 border border-white/5 rounded-xl px-3 py-2.5 mb-2.5">
-                    <p className="text-[11px] leading-[1.75] text-white font-medium">
+                  {/* Sentence Card with Cyan Boxed Target Word */}
+                  <div
+                    onClick={() => speakSentenceWithHighlight(currentSentence)}
+                    className="bg-black/35 border border-white/5 rounded-lg p-2 mb-2 cursor-pointer"
+                  >
+                    <p className="text-[11px] sm:text-xs font-medium leading-relaxed text-white drop-shadow-sm">
                       {currentSentence.trim().split(/\s+/).map((word, wIdx) => {
                         const cleanWord = word.replace(/[^a-zA-Z]/g, '').toLowerCase();
-                        const baseVerb = String(verbItem.verb || '').replace(/[^a-zA-Z]/g, '').toLowerCase();
-                        const stemVerb = baseVerb.length > 3 && baseVerb.endsWith('e') ? baseVerb.slice(0, -1) : baseVerb;
-                        const knownForms = [
-                          targetWord,
-                          baseVerb,
-                          verbItem.v1,
-                          verbItem.v2,
-                          verbItem.vIng,
-                          verbItem.forms && verbItem.forms.base,
-                          verbItem.forms && verbItem.forms.past,
-                          verbItem.forms && verbItem.forms.continuous,
-                          verbItem.forms && verbItem.forms.participle,
-                          verbItem.highlightWords && verbItem.highlightWords.base,
-                          verbItem.highlightWords && verbItem.highlightWords.past,
-                          verbItem.highlightWords && verbItem.highlightWords.continuous
-                        ].filter(Boolean).map(w => String(w).replace(/[^a-zA-Z]/g, '').toLowerCase());
-                        const isTargetTenseWord = Boolean(cleanWord) && (
-                          knownForms.includes(cleanWord) ||
-                          (baseVerb.length >= 3 && cleanWord.startsWith(baseVerb) && cleanWord.length <= baseVerb.length + 4) ||
-                          (stemVerb.length >= 3 && cleanWord.startsWith(stemVerb) && cleanWord.length <= stemVerb.length + 4)
-                        );
+                        const isTargetTenseWord = cleanWord === targetWord.toLowerCase();
                         const isHighlighted = activeWordIdx === wIdx;
 
                         return (
                           <span
                             key={wIdx}
-                            className={`inline-block transition-colors duration-150 mr-1.5 ${
+                            className={`inline-block transition-colors duration-150 rounded px-1 py-0 mx-0.5 ${
                               isHighlighted
-                                ? 'bg-[#22d3ee] text-slate-950 font-bold rounded-[5px] px-1.5 py-[1px] shadow-sm'
+                                ? 'bg-amber-400 text-slate-950 font-bold px-1 py-0 rounded text-[11px] sm:text-xs shadow-sm'
                                 : isTargetTenseWord
-                                  ? 'border border-[#22d3ee] bg-[#22d3ee]/15 text-white font-semibold rounded-[5px] px-1.5 py-[1px]'
-                                  : 'text-white'
+                                ? 'border border-cyan-400/80 text-cyan-300 font-bold rounded px-1 py-0 bg-cyan-500/10 text-[11px] sm:text-xs'
+                                : 'text-white'
                             }`}
                           >
                             {word}
@@ -3732,36 +3711,32 @@
                     </p>
                   </div>
 
-                  {/* Tense Row: TENSE: [splash] [splashed] [splashing] */}
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-[9px] font-bold tracking-wider text-slate-400 uppercase shrink-0 mr-1">
+                  {/* Tense Selector Row */}
+                  <div className="flex items-center gap-1">
+                    <span className="text-[9px] font-bold text-slate-400 mr-0.5">
                       TENSE:
                     </span>
-                    {tenseOptions.map((tense) => {
-                      const verbOnlyLabel = String(tense.label || '').split('/')[0].trim();
-                      const isSelected = selectedTense === tense.id;
-                      return (
-                        <button
-                          key={tense.id}
-                          onClick={() => {
-                            if (verbItem && verbItem.id) {
-                              vvRecordReelInteraction(verbItem.id, 'tense', tense.id);
-                            }
-                            setSelectedTense(tense.id);
-                            if (trackTrophyAction) trackTrophyAction('tensesSwitched');
-                            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-                            setActiveWordIdx(-1);
-                          }}
-                          className={`px-2.5 py-1 rounded-full text-[9.5px] leading-none transition-all whitespace-nowrap ${
-                            isSelected
-                              ? 'bg-[#22d3ee] text-slate-950 font-bold shadow-sm'
-                              : 'bg-[#101c2e]/95 text-slate-200 hover:bg-slate-800 font-medium'
-                          }`}
-                        >
-                          {verbOnlyLabel}
-                        </button>
-                      );
-                    })}
+                    {tenseOptions.map((tense) => (
+                      <button
+                        key={tense.id}
+                        onClick={() => {
+                          if (verbItem && verbItem.id) {
+                            vvRecordReelInteraction(verbItem.id, 'tense', tense.id);
+                          }
+                          setSelectedTense(tense.id);
+                          if (trackTrophyAction) trackTrophyAction('tensesSwitched');
+                          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                          setActiveWordIdx(-1);
+                        }}
+                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full transition-all ${
+                          selectedTense === tense.id
+                            ? 'bg-cyan-400 text-slate-950 font-bold shadow-sm'
+                            : 'bg-black/30 text-slate-300 hover:bg-black/50'
+                        }`}
+                      >
+                        {tense.label}
+                      </button>
+                    ))}
                   </div>
 
                 </div>
