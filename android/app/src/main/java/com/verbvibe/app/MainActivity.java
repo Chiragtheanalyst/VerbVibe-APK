@@ -238,23 +238,13 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onStart() {
         super.onStart();
-        }
         try {
             WebView wv = this.bridge != null ? this.bridge.getWebView() : null;
             if (wv != null) {
                 wv.setWebChromeClient(new WebChromeClient() {
                     @Override
                     public void onPermissionRequest(final PermissionRequest request) {
-                        runOnUiThread(() -> {
-                            for (String res : request.getResources()) {
-                                if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(res)) {
-                                        request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
-                                        return;
-                                    }
-                                }
-                            }
-                            request.deny();
-                        });
+                        runOnUiThread(() -> request.deny());
                     }
                 });
             }
