@@ -3201,55 +3201,88 @@
         setIsListeningSpeech(false);
       }, [activeReelIdx]);
 
-      const checkPronunciation = (verbObj) => {
+      const checkPronunciation = async (verbObj) => {
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRec) {
-          setSpeechResultBanner({ ok: false, text: 'Tap Word to listen and repeat aloud!' });
+          setSpeechResultBanner({ ok: false, text: 'Speech engine unavailable — listen to Word & repeat!' });
           if (typeof speakWord === 'function') speakWord();
           return;
         }
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+        // Ensure Android WebView / browser has active mic permission before starting SpeechRecognition
+        try {
+          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            stream.getTracks().forEach(t => t.stop());
+          }
+        } catch (permErr) {
+          setIsListeningSpeech(false);
+          setSpeechResultBanner({ ok: false, text: 'Allow Microphone permission in app settings to use Speak.' });
+          return;
+        }
+
         try {
           const rec = new SpeechRec();
           rec.lang = 'en-IN';
           rec.interimResults = false;
-          rec.maxAlternatives = 3;
+          rec.maxAlternatives = 5;
+          let gotResult = false;
+
           setIsListeningSpeech(true);
           setSpeechResultBanner({ ok: null, text: 'Listening... Say "' + verbObj.verb + '"' });
 
           rec.onresult = (event) => {
+            gotResult = true;
             setIsListeningSpeech(false);
             const transcripts = [];
-            for (let i = 0; i < event.results[0].length; i++) {
-              transcripts.push(event.results[0][i].transcript.toLowerCase().trim());
+            for (let r = 0; r < event.results.length; r++) {
+              for (let a = 0; a < event.results[r].length; a++) {
+                transcripts.push(event.results[r][a].transcript.toLowerCase().trim());
+              }
             }
             const validTargets = [
               verbObj.verb,
               verbObj.forms?.base,
               verbObj.forms?.past,
-              verbObj.forms?.continuous
+              verbObj.forms?.continuous,
+              verbObj.forms?.participle
             ].filter(Boolean).map(w => w.toLowerCase());
 
             const matched = transcripts.some(t => validTargets.some(target => t.includes(target)));
             if (matched) {
               if (window.sfx && sfx.playGoalChime) sfx.playGoalChime();
-              setSpeechResultBanner({ ok: true, text: 'Awesome! You said "' + transcripts[0] + '"' });
+              setSpeechResultBanner({ ok: true, text: 'Awesome! Heard "' + (transcripts[0] || verbObj.verb) + '"' });
               if (verbObj.id) vvRecordReelInteraction(verbObj.id, 'word');
             } else {
-              setSpeechResultBanner({ ok: false, text: 'Heard "' + (transcripts[0] || '...') + '" — try "' + verbObj.verb + '"' });
+              const heardText = transcripts[0] || '';
+              setSpeechResultBanner({
+                ok: false,
+                text: heardText ? ('Heard "' + heardText + '" — say "' + verbObj.verb + '" clearly') : ('No speech matched — say "' + verbObj.verb + '"')
+              });
             }
           };
 
-          rec.onerror = () => {
+          rec.onerror = (e) => {
             setIsListeningSpeech(false);
-            setSpeechResultBanner({ ok: false, text: 'Could not hear clearly — tap Speak to try again!' });
+            const errCode = e && e.error ? e.error : '';
+            if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
+              setSpeechResultBanner({ ok: false, text: 'Microphone blocked — enable Mic permission in Android Settings.' });
+            } else if (errCode === 'no-speech') {
+              setSpeechResultBanner({ ok: false, text: 'No voice detected — tap Speak and say "' + verbObj.verb + '".' });
+            } else {
+              setSpeechResultBanner({ ok: false, text: 'Voice service busy — tap Word to hear, then retry Speak.' });
+            }
           };
 
-          rec.onend = () => setIsListeningSpeech(false);
+          rec.onend = () => {
+            setIsListeningSpeech(false);
+          };
+
           rec.start();
         } catch (err) {
           setIsListeningSpeech(false);
-          setSpeechResultBanner({ ok: false, text: 'Tap Word to listen and repeat aloud!' });
+          setSpeechResultBanner({ ok: false, text: 'Tap Word to listen, then tap Speak again.' });
         }
       };
 
@@ -3728,7 +3761,7 @@
                 </div>
 
                 {/* Bottom In-Reel Card (Left Side: stops before Right Action Rail) */}
-                <div className="absolute bottom-2 left-2.5 right-14 max-w-[330px] bg-slate-950/85 backdrop-blur-md border border-white/15 rounded-2xl p-3 shadow-2xl z-20 select-none transition-all">
+                <div className="absolute bottom-2 left-2.5 right-14 max-w-[308px] bg-slate-950/85 backdrop-blur-md border border-white/15 rounded-xl p-2.5 shadow-xl z-20 select-none transition-all">
                   
                   {/* Top Row: Verb Title, Phonetic, and Equalizer Audio Button */}
                   <div className="flex items-center justify-between mb-1.5">
@@ -3777,9 +3810,9 @@
                   )}
 
                   {/* High-Contrast Meaning Card */}
-                  <div className="bg-slate-900/95 border border-white/15 rounded-xl px-2.5 py-2 mb-2 shadow-inner">
-                    <p className="text-xs sm:text-[13px] text-white font-medium leading-snug">
-                      <span className="text-cyan-300 font-extrabold uppercase tracking-wider text-[10px] mr-1.5">Meaning:</span>
+                  <div className="bg-slate-900/95 border border-white/15 rounded-lg px-2 py-1.5 mb-1.5 shadow-inner">
+                    <p className="text-[11.5px] text-white font-medium leading-snug">
+                      <span className="text-cyan-300 font-extrabold uppercase tracking-wider text-[9.5px] mr-1">Meaning:</span>
                       {verbItem.definition || "To hit something hard with your foot."}
                     </p>
                   </div>
@@ -3813,8 +3846,8 @@
                     </p>
                   </div>
 
-                  {/* Standardized Tense Selector Row: Every day / Yesterday / Right now */}
-                  <div className="grid grid-cols-3 gap-1 pt-0.5">
+                  {/* Compact Tense Selector Row: Every day / Yesterday / Right now */}
+                  <div className="grid grid-cols-3 gap-1">
                     {tenseOptions.map((tense) => (
                       <button
                         key={tense.id}
@@ -3827,19 +3860,14 @@
                           if ('speechSynthesis' in window) window.speechSynthesis.cancel();
                           setActiveWordIdx(-1);
                         }}
-                        className={`flex flex-col items-center justify-center px-1.5 py-1 rounded-lg transition-all border ${
+                        className={`px-1.5 py-1 rounded-lg text-center transition-all border truncate ${
                           selectedTense === tense.id
-                            ? 'bg-cyan-400 text-slate-950 border-cyan-300 font-bold shadow-sm'
-                            : 'bg-slate-900/90 text-slate-200 border-white/10 hover:bg-slate-800'
+                            ? 'bg-cyan-400 text-slate-950 border-cyan-300 font-extrabold shadow-sm'
+                            : 'bg-slate-900/90 text-slate-200 border-white/10 hover:bg-slate-800 font-semibold'
                         }`}
                       >
-                        <span className={`text-[8px] uppercase tracking-wider font-extrabold leading-none mb-0.5 ${
-                          selectedTense === tense.id ? 'text-slate-900' : 'text-cyan-300'
-                        }`}>
-                          {tense.tag}
-                        </span>
-                        <span className="text-[10px] font-bold leading-tight truncate max-w-full">
-                          {tense.label}
+                        <span className="text-[9.5px] leading-none block truncate">
+                          {tense.tag}: {tense.label}
                         </span>
                       </button>
                     ))}
@@ -7722,6 +7750,7 @@ const [playerName, setPlayerName] = useState(() => {
 </script>
 </body>
 </html>
+
 
 
 
