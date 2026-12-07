@@ -3192,6 +3192,109 @@
       const [activeWordIdx, setActiveWordIdx] = useState(-1);
       const speechTimerRef = useRef(null);
       const [selectedTense, setSelectedTense] = useState('present'); // 'present', 'past', 'continuous'
+      const [showIpaMap, setShowIpaMap] = useState({});
+
+      const vvFormatSyllableStress = (verbItem) => {
+        if (!verbItem) return '';
+        if (verbItem.syllables || verbItem.stress || verbItem.syllableStress) {
+          return String(verbItem.syllables || verbItem.stress || verbItem.syllableStress).trim();
+        }
+        const rawWord = String(verbItem.verb || '').trim();
+        if (!rawWord) return '';
+        const lower = rawWord.toLowerCase();
+        const manualMap = {
+          accelerate: 'ac-CEL-er-ate',
+          achieve: 'a-CHIEVE',
+          analyze: 'AN-a-lyze',
+          arrange: 'ar-RANGE',
+          assemble: 'as-SEM-ble',
+          balance: 'BAL-ance',
+          build: 'BUILD',
+          calculate: 'CAL-cu-late',
+          carry: 'CAR-ry',
+          catch: 'CATCH',
+          challenge: 'CHAL-lenge',
+          climb: 'CLIMB',
+          close: 'CLOSE',
+          collaborate: 'col-LAB-o-rate',
+          collect: 'col-LECT',
+          compare: 'com-PARE',
+          connect: 'con-NECT',
+          cook: 'COOK',
+          create: 'cre-ATE',
+          cry: 'CRY',
+          dance: 'DANCE',
+          demonstrate: 'DEM-on-strate',
+          describe: 'de-SCRIBE',
+          develop: 'de-VEL-op',
+          discover: 'dis-COV-er',
+          dive: 'DIVE',
+          draw: 'DRAW',
+          eat: 'EAT',
+          encourage: 'en-COUR-age',
+          experiment: 'ex-PER-i-ment',
+          explain: 'ex-PLAIN',
+          explore: 'ex-PLORE',
+          fix: 'FIX',
+          give: 'GIVE',
+          help: 'HELP',
+          hold: 'HOLD',
+          imagine: 'i-MAG-ine',
+          investigate: 'in-VES-ti-gate',
+          jump: 'JUMP',
+          kick: 'KICK',
+          laugh: 'LAUGH',
+          leap: 'LEAP',
+          listen: 'LIS-ten',
+          look: 'LOOK',
+          maneuver: 'ma-NEU-ver',
+          measure: 'MEAS-ure',
+          mix: 'MIX',
+          navigate: 'NAV-i-gate',
+          observe: 'ob-SERVE',
+          open: 'O-pen',
+          paint: 'PAINT',
+          play: 'PLAY',
+          protect: 'pro-TECT',
+          pull: 'PULL',
+          push: 'PUSH',
+          question: 'QUES-tion',
+          read: 'READ',
+          record: 're-CORD',
+          rescue: 'RES-cue',
+          row: 'ROW',
+          run: 'RUN',
+          search: 'SEARCH',
+          sing: 'SING',
+          sit: 'SIT',
+          skate: 'SKATE',
+          sleep: 'SLEEP',
+          slide: 'SLIDE',
+          smile: 'SMILE',
+          splash: 'SPLASH',
+          squeeze: 'SQUEEZE',
+          stand: 'STAND',
+          stretch: 'STRETCH',
+          swim: 'SWIM',
+          take: 'TAKE',
+          talk: 'TALK',
+          test: 'TEST',
+          throw: 'THROW',
+          transform: 'trans-FORM',
+          walk: 'WALK',
+          wash: 'WASH',
+          whisper: 'WHIS-per',
+          write: 'WRITE'
+        };
+        if (manualMap[lower]) return manualMap[lower];
+        if (!lower.includes(' ')) {
+          const parts = lower.match(/[^aeiouy]*[aeiouy]+(?:[^aeiouy]*(?=[aeiouy])|[^aeiouy]*$)/gi);
+          if (parts && parts.length > 1) {
+            return parts.map((p, idx) => idx === 0 ? p.toUpperCase() : p.toLowerCase()).join('-');
+          }
+        }
+        return rawWord.toUpperCase();
+      }; // 'present', 'past', 'continuous'
 
       // Reset selectedTense to 'present' when activeReelIdx changes
       useEffect(() => {
@@ -3652,21 +3755,41 @@
                 {/* Bottom In-Reel Card (Left Side: stops before Right Action Rail) */}
                 <div className="absolute bottom-2 left-2.5 right-14 max-w-[320px] bg-slate-950/50 backdrop-blur-sm border border-white/10 rounded-xl p-2.5 shadow-lg z-20 select-none transition-all">
 
-                  {/* Top Row: Verb Title, Phonetic, and Equalizer Audio Button */}
-                  <div className="flex items-center justify-between mb-1.5">
-                    <div className="flex items-baseline gap-2">
+                  {/* Top Row: Verb Title, Syllable Stress / Optional IPA Toggle, and Equalizer Audio Button */}
+                  <div className="flex items-center justify-between gap-1.5 mb-1.5">
+                    <div className="flex items-baseline gap-1.5 min-w-0 flex-wrap">
                       <h2 className="text-lg font-black tracking-wide text-white drop-shadow-sm">
                         {verbItem.verb.toUpperCase()}
                       </h2>
-                      <span className="text-[11px] text-slate-300 font-mono">
-                        {verbItem.phonetic || `/${verbItem.verb.toLowerCase()}/`}
+                      <span className="text-[11px] text-cyan-200/95 font-semibold tracking-wide">
+                        {vvFormatSyllableStress(verbItem)}
                       </span>
+                      {showIpaMap[verbItem.id] && (
+                        <span className="text-[10.5px] text-slate-300 font-mono">
+                          {verbItem.phonetic || verbItem.ipa || `/${verbItem.verb.toLowerCase()}/`}
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setShowIpaMap(prev => ({ ...prev, [verbItem.id]: !prev[verbItem.id] }));
+                        }}
+                        className={`text-[9px] font-bold px-1.5 py-0.5 rounded border transition-all ${
+                          showIpaMap[verbItem.id]
+                            ? 'bg-cyan-400/20 text-cyan-300 border-cyan-400/50'
+                            : 'bg-black/35 text-slate-400 border-white/10 hover:text-slate-200'
+                        }`}
+                        title="Toggle IPA pronunciation"
+                      >
+                        IPA
+                      </button>
                     </div>
 
                     {/* Audio pill button with colorful equalizer bars */}
                     <button
                       onClick={() => speakSentenceWithHighlight(currentSentence)}
-                      className="flex items-center gap-0.5 bg-black/40 border border-white/10 px-2 py-0.5 rounded-full hover:bg-black/60 transition"
+                      className="flex items-center gap-0.5 bg-black/40 border border-white/10 px-2 py-0.5 rounded-full hover:bg-black/60 transition shrink-0"
                       title="Play Sentence Audio"
                     >
                       <span className={`w-0.5 h-2 rounded-full bg-cyan-400 ${(isSpeaking || activeWordIdx !== -1) && activeReelIdx === idx ? 'animate-bounce' : ''}`} />
@@ -3676,10 +3799,10 @@
                     </button>
                   </div>
 
-                  {/* Action definition */}
+                  {/* Meaning Line */}
                   <p className="text-[10px] text-slate-300/90 mb-1.5 leading-tight line-clamp-2">
-                    <span className="text-white font-semibold">Action: </span>
-                    {verbItem.definition || verbItem.meaning || "To strike out strongly with your foot to propel an object forward!"}
+                    <span className="text-white font-semibold">Meaning: </span>
+                    {verbItem.meaning || verbItem.definition || "To strike out strongly with your foot to propel an object forward!"}
                   </p>
 
                   {/* Sentence Card with Cyan Boxed Target Word */}
