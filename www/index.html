@@ -3650,22 +3650,17 @@
                 </div>
 
                 {/* Bottom In-Reel Card (Left Side: stops before Right Action Rail) */}
-                <div className="absolute bottom-2 left-0 right-14 max-w-[312px] bg-[#070e1a]/90 backdrop-blur-md border-y border-r border-white/10 rounded-r-xl px-3 py-2.5 shadow-2xl z-20 select-none transition-all">
+                <div className="absolute bottom-3 left-2.5 right-[76px] max-w-[320px] bg-[#070e1a]/92 backdrop-blur-md border border-white/10 rounded-2xl px-3.5 py-3 shadow-2xl z-20 select-none transition-all">
 
-                  {/* Top Row: Verb Title, Phonetic/Syllables, and Equalizer Audio Button */}
-                  <div className="flex items-center justify-between gap-2 mb-1">
-                    <div className="flex flex-wrap items-baseline gap-1.5 min-w-0">
-                      <h2 className="text-[15px] font-black tracking-wide text-white leading-none">
+                  {/* Top Row: Verb Title, IPA, and Circular Equalizer Button */}
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <div className="flex items-baseline gap-2 min-w-0">
+                      <h2 className="text-[17px] font-black tracking-wide text-white leading-none">
                         {verbItem.verb.toUpperCase()}
                       </h2>
-                      <span className="text-[10.5px] font-normal text-slate-300 leading-none truncate">
+                      <span className="text-[12px] font-mono text-slate-300/95 leading-none truncate">
                         {verbItem.phonetic || verbItem.ipa}
                       </span>
-                      {verbItem.syllables && (
-                        <span className="text-[8.5px] font-medium text-[#67e8f9]/90 leading-none">
-                          {verbItem.syllables}
-                        </span>
-                      )}
                     </div>
 
                     <button
@@ -3673,27 +3668,27 @@
                         e.stopPropagation();
                         speakWord();
                       }}
-                      className="w-7 h-7 shrink-0 rounded-full bg-[#0c1626] border border-white/10 flex items-center justify-center hover:border-[#22d3ee]/60 transition-all"
+                      className="w-8 h-8 shrink-0 rounded-full bg-[#0b1526] border border-white/10 flex items-center justify-center hover:border-[#22d3ee]/60 active:scale-95 transition-all"
                       title="Listen to word"
                     >
-                      <span className="flex items-end gap-[2px] h-3">
-                        <span className="w-[2.5px] h-1.5 bg-[#22d3ee] rounded-full"></span>
-                        <span className="w-[2.5px] h-3 bg-rose-400 rounded-full"></span>
-                        <span className="w-[2.5px] h-2 bg-amber-300 rounded-full"></span>
-                        <span className="w-[2.5px] h-2.5 bg-emerald-300 rounded-full"></span>
+                      <span className="flex items-center gap-[2.5px] h-3.5">
+                        <span className="w-[2px] h-2 bg-[#22d3ee] rounded-full"></span>
+                        <span className="w-[2px] h-3.5 bg-rose-400 rounded-full"></span>
+                        <span className="w-[2px] h-2.5 bg-amber-300 rounded-full"></span>
+                        <span className="w-[2px] h-2 bg-[#22d3ee] rounded-full"></span>
                       </span>
                     </button>
                   </div>
 
                   {/* Action / Meaning Line */}
-                  <p className="text-[10px] leading-snug text-white/95 mb-1.5">
+                  <p className="text-[10.5px] leading-snug text-white/95 mb-2.5">
                     <span className="font-bold text-white mr-1">Action:</span>
                     <span className="text-slate-100">{verbItem.meaning || verbItem.definition}</span>
                   </p>
 
-                  {/* Recessed Sentence Box with Blue Rectangular Verb Highlight */}
-                  <div className="bg-[#050a12]/90 border border-white/10 rounded-lg px-2.5 py-2 mb-2">
-                    <p className="text-[10px] leading-relaxed text-white/95">
+                  {/* Recessed Sentence Box with Cyan Rectangular Verb Box */}
+                  <div className="bg-[#050a12]/95 border border-white/5 rounded-xl px-3 py-2.5 mb-2.5">
+                    <p className="text-[11px] leading-[1.75] text-white font-medium">
                       {currentSentence.trim().split(/\s+/).map((word, wIdx) => {
                         const cleanWord = word.replace(/[^a-zA-Z]/g, '').toLowerCase();
                         const baseVerb = String(verbItem.verb || '').replace(/[^a-zA-Z]/g, '').toLowerCase();
@@ -3722,12 +3717,12 @@
                         return (
                           <span
                             key={wIdx}
-                            className={`inline-block transition-colors duration-150 mx-0.5 ${
+                            className={`inline-block transition-colors duration-150 mr-1.5 ${
                               isHighlighted
-                                ? 'bg-[#22d3ee] text-slate-950 font-bold rounded-[4px] px-1.5 py-[0.5px] text-[10px] shadow-sm'
+                                ? 'bg-[#22d3ee] text-slate-950 font-bold rounded-[5px] px-1.5 py-[1px] shadow-sm'
                                 : isTargetTenseWord
-                                  ? 'border border-[#22d3ee]/80 text-[#67e8f9] font-semibold rounded-[4px] px-1.5 py-[0.5px] bg-[#22d3ee]/15 text-[10px]'
-                                  : 'text-white/95'
+                                  ? 'border border-[#22d3ee] bg-[#22d3ee]/15 text-white font-semibold rounded-[5px] px-1.5 py-[1px]'
+                                  : 'text-white'
                             }`}
                           >
                             {word}
@@ -3737,9 +3732,9 @@
                     </p>
                   </div>
 
-                  {/* Tense Row: TENSE: [verb1] [verb2] [verb3] with compact font & blue active state */}
+                  {/* Tense Row: TENSE: [splash] [splashed] [splashing] */}
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-[8px] font-bold tracking-wider text-slate-400 uppercase shrink-0 mr-0.5">
+                    <span className="text-[9px] font-bold tracking-wider text-slate-400 uppercase shrink-0 mr-1">
                       TENSE:
                     </span>
                     {tenseOptions.map((tense) => {
@@ -3757,10 +3752,10 @@
                             if ('speechSynthesis' in window) window.speechSynthesis.cancel();
                             setActiveWordIdx(-1);
                           }}
-                          className={`px-2 py-0.5 rounded-full text-[8px] leading-tight transition-all border whitespace-nowrap ${
+                          className={`px-2.5 py-1 rounded-full text-[9.5px] leading-none transition-all whitespace-nowrap ${
                             isSelected
-                              ? 'bg-[#22d3ee] text-slate-950 border-[#67e8f9] font-bold shadow-sm'
-                              : 'bg-[#0c1626]/95 text-slate-200 border-white/10 hover:bg-slate-800 font-medium'
+                              ? 'bg-[#22d3ee] text-slate-950 font-bold shadow-sm'
+                              : 'bg-[#101c2e]/95 text-slate-200 hover:bg-slate-800 font-medium'
                           }`}
                         >
                           {verbOnlyLabel}
