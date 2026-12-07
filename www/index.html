@@ -3867,7 +3867,7 @@
                   {/* Top Row: Verb Title, Phonetic, and Equalizer Audio Button */}
                   <div className="flex items-center justify-between mb-1.5">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <h2 className="text-lg font-black tracking-wide text-white drop-shadow-sm">
+                      <h2 className="text-base font-black tracking-wide text-white drop-shadow-sm">
                         {verbItem.verb.toUpperCase()}
                       </h2>
                       {verbItem.syllables && (
@@ -3926,7 +3926,27 @@
                     <p className="text-[9.5px] font-normal leading-snug text-white/95">
                       {currentSentence.trim().split(/\s+/).map((word, wIdx) => {
                         const cleanWord = word.replace(/[^a-zA-Z]/g, '').toLowerCase();
-                        const isTargetTenseWord = cleanWord === targetWord.toLowerCase();
+                        const baseVerb = String(verbItem.verb || '').replace(/[^a-zA-Z]/g, '').toLowerCase();
+                        const stemVerb = baseVerb.length > 3 && baseVerb.endsWith('e') ? baseVerb.slice(0, -1) : baseVerb;
+                        const knownForms = [
+                          targetWord,
+                          baseVerb,
+                          verbItem.v1,
+                          verbItem.v2,
+                          verbItem.vIng,
+                          verbItem.forms && verbItem.forms.base,
+                          verbItem.forms && verbItem.forms.past,
+                          verbItem.forms && verbItem.forms.continuous,
+                          verbItem.forms && verbItem.forms.participle,
+                          verbItem.highlightWords && verbItem.highlightWords.base,
+                          verbItem.highlightWords && verbItem.highlightWords.past,
+                          verbItem.highlightWords && verbItem.highlightWords.continuous
+                        ].filter(Boolean).map(w => String(w).replace(/[^a-zA-Z]/g, '').toLowerCase());
+                        const isTargetTenseWord = Boolean(cleanWord) && (
+                          knownForms.includes(cleanWord) ||
+                          (baseVerb.length >= 3 && cleanWord.startsWith(baseVerb) && cleanWord.length <= baseVerb.length + 4) ||
+                          (stemVerb.length >= 3 && cleanWord.startsWith(stemVerb) && cleanWord.length <= stemVerb.length + 4)
+                        );
                         const isHighlighted = activeWordIdx === wIdx;
 
                         return (
@@ -3935,7 +3955,7 @@
                             className={`inline-block transition-colors duration-150 rounded px-1 py-0 mx-0.5 ${
                               isHighlighted
                                 ? 'bg-amber-400 text-slate-950 font-bold px-1 py-0 rounded text-[11px] sm:text-xs shadow-sm'
-                                : isTargetTenseWord ? 'border border-cyan-400/90 text-cyan-200 font-semibold rounded-[4px] px-1 py-[1px] bg-cyan-500/20 text-[9.5px] inline-block'
+                                : isTargetTenseWord ? 'border border-cyan-300/90 text-cyan-200 font-bold rounded-[4px] px-1 py-[0.5px] bg-cyan-400/20 text-[9px] inline-block'
                                 : 'text-white'
                             }`}
                           >
@@ -3967,7 +3987,7 @@
                               : 'bg-slate-900/95 text-slate-200 border-white/10 hover:bg-slate-800 font-semibold'
                           }`}
                         >
-                          <span className="text-[8px] leading-tight block font-semibold">
+                          <span className="text-[7.5px] leading-tight block font-semibold">
                             {tense.tag}: {tense.label}
                           </span>
                         </button>
@@ -3991,7 +4011,7 @@
                             : 'bg-slate-900/95 text-slate-200 border-white/10 hover:bg-slate-800 font-semibold'
                         }`}
                       >
-                        <span className="text-[8px] leading-tight block font-semibold">
+                        <span className="text-[7.5px] leading-tight block font-semibold">
                           {tenseOptions[2].tag}: {tenseOptions[2].label}
                         </span>
                       </button>
