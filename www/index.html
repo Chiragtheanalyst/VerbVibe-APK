@@ -3197,6 +3197,9 @@
       const [speechResultBanner, setSpeechResultBanner] = useState(null);
       const [matchPopup, setMatchPopup] = useState(null);
       const matchPopupTimerRef = useRef(null);
+      const listenTimeoutRef = useRef(null);
+      const [matchPopup, setMatchPopup] = useState(null);
+      const matchPopupTimerRef = useRef(null);
       const activeRecRef = useRef(null);
 
       useEffect(() => {
@@ -3222,20 +3225,19 @@
         return false;
       };
 
-      const triggerMatchPopup = (verbLabel, heardText) => {
+      const showSayItPopup = (payload) => {
         if (matchPopupTimerRef.current) {
           clearTimeout(matchPopupTimerRef.current);
+          matchPopupTimerRef.current = null;
         }
-        setMatchPopup({
-          verb: verbLabel,
-          heard: heardText || verbLabel,
-          message: 'Nice practicing "' + verbLabel + '"!'
-        });
-        if (window.sfx && sfx.playGoalChime) sfx.playGoalChime();
+        setMatchPopup(payload);
+        if (payload.matched && window.sfx && sfx.playGoalChime) {
+          sfx.playGoalChime();
+        }
         matchPopupTimerRef.current = setTimeout(() => {
           setMatchPopup(null);
           matchPopupTimerRef.current = null;
-        }, 2200);
+        }, 2500);
       };
 
       const checkPronunciation = (verbObj) => {
@@ -3248,23 +3250,115 @@
           } catch (e) {}
           activeRecRef.current = null;
         }
-
+        if (listenTimeoutRef.current) {
+          clearTimeout(listenTimeoutRef.current);
+          listenTimeoutRef.current = null;
+        }
         if ('speechSynthesis' in window) {
           try { window.speechSynthesis.cancel(); } catch (e) {}
         }
 
         setMatchPopup(null);
         setIsListeningSpeech(true);
-        setSpeechResultBanner({ ok: null, text: 'Listening... Say "' + verbObj.verb + '"' });
+        setSpeechResultBanner({ ok: null, text: 'Listening (5s)... Say "' + verbObj.verb + '"' });
 
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRec) {
           setIsListeningSpeech(false);
-          setSpeechResultBanner({ ok: false, text: 'Speech recognition unavailable on this device.' });
+          setSpeechResultBanner({ ok: false, text: 'Could not recognise speech on this device.' });
+          showSayItPopup({
+            matched: false,
+            title: 'Could Not Recognise',
+            message: 'Speech recognition is not available for "' + verbObj.verb + '".',
+            heard: ''
+          });
           return;
         }
 
+        const heardCandidates = [];
+        let finalized = false;
+        let errorCode = '';
+
+        const targets = [
+          verbObj.verb,
+          verbObj.v1,
+          verbObj.v2,
+          verbObj.vIng,
+          verbObj.forms && verbObj.forms.base,
+          verbObj.forms && verbObj.forms.past,
+          verbObj.forms && verbObj.forms.continuous,
+          verbObj.forms && verbObj.forms.participle,
+          verbObj.highlightWords && verbObj.highlightWords.base,
+          verbObj.highlightWords && verbObj.highlightWords.past,
+          verbObj.highlightWords && verbObj.highlightWords.continuous
+        ].filter(Boolean).map(w => String(w).toLowerCase().trim());
+
+        const finishEvaluation = () => {
+          if (finalized) return;
+          finalized = true;
+
+          if (listenTimeoutRef.current) {
+            clearTimeout(listenTimeoutRef.current);
+            listenTimeoutRef.current = null;
+          }
+
+          const rec = activeRecRef.current;
+          activeRecRef.current = null;
+          if (rec) {
+            try {
+              rec.onresult = null;
+              rec.onerror = null;
+              rec.onend = null;
+              rec.stop();
+            } catch (e) {
+              try { rec.abort(); } catch (e2) {}
+            }
+          }
+
+          setIsListeningSpeech(false);
+
+          const matchedPhrase = heardCandidates.find(phrase => {
+            if (targets.some(t => isClosePronunciation(phrase, t))) return true;
+            return phrase.split(/\s+/).some(w => targets.some(t => isClosePronunciation(w, t)));
+          });
+
+          const primaryHeard = heardCandidates[0] || '';
+
+          if (matchedPhrase) {
+            setSpeechResultBanner({ ok: true, text: 'Matched "' + matchedPhrase + '"!' });
+            showSayItPopup({
+              matched: true,
+              title: 'Pronunciation Matched',
+              message: 'Nice practicing "' + verbObj.verb + '"!',
+              heard: matchedPhrase
+            });
+            if (verbObj.id && typeof vvRecordReelInteraction === 'function') {
+              vvRecordReelInteraction(verbObj.id, 'word');
+            }
+          } else if (primaryHeard) {
+            setSpeechResultBanner({ ok: false, text: 'Mismatched: heard "' + primaryHeard + '"' });
+            showSayItPopup({
+              matched: false,
+              title: 'Mismatched Pronunciation',
+              message: 'You said "' + primaryHeard + '" instead of "' + verbObj.verb + '".',
+              heard: primaryHeard
+            });
+          } else {
+            const reasonText = (errorCode === 'not-allowed' || errorCode === 'service-not-allowed')
+              ? 'Microphone permission blocked — could not recognise "' + verbObj.verb + '".'
+              : 'Could not recognise what you said — try saying "' + verbObj.verb + '" clearly.';
+            setSpeechResultBanner({ ok: false, text: 'Could not recognise speech' });
+            showSayItPopup({
+              matched: false,
+              title: 'Could Not Recognise',
+              message: reasonText,
+              heard: ''
+            });
+          }
+        };
+
         setTimeout(() => {
+          if (finalized) return;
           try {
             const rec = new SpeechRec();
             activeRecRef.current = rec;
@@ -3272,90 +3366,50 @@
             rec.interimResults = true;
             rec.maxAlternatives = 5;
 
-            let alreadyMatched = false;
-
-            const targets = [
-              verbObj.verb,
-              verbObj.v1,
-              verbObj.v2,
-              verbObj.vIng,
-              verbObj.forms && verbObj.forms.base,
-              verbObj.forms && verbObj.forms.past,
-              verbObj.forms && verbObj.forms.continuous,
-              verbObj.forms && verbObj.forms.participle,
-              verbObj.highlightWords && verbObj.highlightWords.base,
-              verbObj.highlightWords && verbObj.highlightWords.past,
-              verbObj.highlightWords && verbObj.highlightWords.continuous
-            ].filter(Boolean).map(w => String(w).toLowerCase().trim());
-
-            const evaluateResultEvent = (event, isFinalCheck) => {
-              if (alreadyMatched) return;
-              const phrases = [];
+            rec.onresult = (event) => {
               for (let r = 0; r < event.results.length; r++) {
                 for (let a = 0; a < event.results[r].length; a++) {
                   const rawT = event.results[r][a].transcript.toLowerCase().trim();
-                  if (rawT) phrases.push(rawT);
+                  if (rawT && !heardCandidates.includes(rawT)) {
+                    heardCandidates.unshift(rawT);
+                  }
                 }
               }
-              if (phrases.length === 0) return;
-
-              const matchedPhrase = phrases.find(phrase => {
+              const lastIdx = event.results.length - 1;
+              const isFinal = lastIdx >= 0 && Boolean(event.results[lastIdx].isFinal);
+              const quickMatch = heardCandidates.find(phrase => {
                 if (targets.some(t => isClosePronunciation(phrase, t))) return true;
                 return phrase.split(/\s+/).some(w => targets.some(t => isClosePronunciation(w, t)));
               });
-
-              if (matchedPhrase) {
-                alreadyMatched = true;
-                setIsListeningSpeech(false);
-                if (activeRecRef.current === rec) {
-                  try { rec.stop(); } catch (e) {}
-                  activeRecRef.current = null;
-                }
-                setSpeechResultBanner({ ok: true, text: 'Matched "' + matchedPhrase + '"!' });
-                triggerMatchPopup(verbObj.verb, matchedPhrase);
-                if (verbObj.id && typeof vvRecordReelInteraction === 'function') {
-                  vvRecordReelInteraction(verbObj.id, 'word');
-                }
-              } else if (isFinalCheck) {
-                setIsListeningSpeech(false);
-                setSpeechResultBanner({
-                  ok: false,
-                  text: 'Heard "' + phrases[0] + '" — say "' + verbObj.verb + '" to match'
-                });
+              if (quickMatch || isFinal) {
+                finishEvaluation();
               }
             };
 
-            rec.onresult = (event) => {
-              const lastIdx = event.results.length - 1;
-              const isFinal = lastIdx >= 0 && Boolean(event.results[lastIdx].isFinal);
-              evaluateResultEvent(event, isFinal);
-            };
-
             rec.onerror = (e) => {
-              setIsListeningSpeech(false);
-              if (activeRecRef.current === rec) activeRecRef.current = null;
-              const errCode = (e && e.error) ? e.error : 'unknown';
-              if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
-                setSpeechResultBanner({ ok: false, text: 'Allow Microphone permission in Android Settings.' });
-              } else if (errCode === 'no-speech') {
-                setSpeechResultBanner({ ok: false, text: 'No speech detected — say "' + verbObj.verb + '"' });
-              } else {
-                setSpeechResultBanner({ ok: false, text: 'Could not recognize speech (' + errCode + ') — try again' });
+              errorCode = (e && e.error) ? e.error : 'unknown';
+              if (errorCode !== 'no-speech' && heardCandidates.length === 0) {
+                finishEvaluation();
               }
             };
 
             rec.onend = () => {
-              setIsListeningSpeech(false);
-              if (activeRecRef.current === rec) activeRecRef.current = null;
+              if (!finalized && heardCandidates.length > 0) {
+                finishEvaluation();
+              }
             };
 
             rec.start();
+
+            // Strict 5-second ceiling: never listens longer than 5 seconds
+            listenTimeoutRef.current = setTimeout(() => {
+              finishEvaluation();
+            }, 5000);
           } catch (err) {
-            setIsListeningSpeech(false);
-            activeRecRef.current = null;
-            setSpeechResultBanner({ ok: false, text: 'Mic unavailable — tap Say It to retry "' + verbObj.verb + '"' });
+            errorCode = 'start-error';
+            finishEvaluation();
           }
-        }, 120);
+        }, 80);
       };
 
       // Reset selectedTense to 'present' when activeReelIdx changes
@@ -3851,17 +3905,25 @@
                                 {matchPopup && activeReelIdx === idx && (
                   <div
                     onClick={() => setMatchPopup(null)}
-                    className="fixed inset-x-4 top-24 z-50 mx-auto max-w-xs rounded-2xl border-2 border-emerald-300 bg-slate-950/95 px-4 py-3 text-center shadow-2xl backdrop-blur-md transition-all animate-bounce"
+                    className={`fixed inset-x-4 top-24 z-50 mx-auto max-w-xs rounded-2xl border-2 px-4 py-3 text-center shadow-2xl backdrop-blur-md transition-all ${
+                      matchPopup.matched
+                        ? 'border-emerald-300 bg-slate-950/95 animate-bounce'
+                        : 'border-rose-400 bg-slate-950/95'
+                    }`}
                   >
-                    <div className="text-xs font-extrabold uppercase tracking-wider text-emerald-300">
-                      Pronunciation Matched
+                    <div className={`text-xs font-extrabold uppercase tracking-wider ${
+                      matchPopup.matched ? 'text-emerald-300' : 'text-rose-300'
+                    }`}>
+                      {matchPopup.title}
                     </div>
-                    <div className="mt-1 text-base font-black text-white">
+                    <div className="mt-1 text-sm font-black text-white">
                       {matchPopup.message}
                     </div>
-                    <div className="mt-0.5 text-[11px] text-slate-300">
-                      Heard: "{matchPopup.heard}"
-                    </div>
+                    {matchPopup.heard && (
+                      <div className="mt-0.5 text-[11px] text-slate-300">
+                        Heard: "{matchPopup.heard}"
+                      </div>
+                    )}
                   </div>
                 )}
 
