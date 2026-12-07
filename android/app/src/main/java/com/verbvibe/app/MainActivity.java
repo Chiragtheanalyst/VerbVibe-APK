@@ -1,4 +1,6 @@
-﻿package com.verbvibe.app;
+package com.verbvibe.app;
+
+
 
 import android.Manifest;
 import android.content.pm.PackageManager;
@@ -7,7 +9,6 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
-
 import android.content.Context;
 import android.graphics.Color;
 import android.media.AudioAttributes;
@@ -72,14 +73,6 @@ public class MainActivity extends BridgeActivity {
             } else if (preferredEngine != null) {
                 // Retry with system default TTS engine if Google TTS package isn't installed
                 initTtsEngine(null);
-
-import android.Manifest;
-import android.content.pm.PackageManager;
-import android.webkit.PermissionRequest;
-import android.webkit.WebChromeClient;
-import android.webkit.WebView;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
             } else {
                 ttsFailed = true;
             }
