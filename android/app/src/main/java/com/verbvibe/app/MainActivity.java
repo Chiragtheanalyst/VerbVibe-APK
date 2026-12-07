@@ -234,15 +234,6 @@ public class MainActivity extends BridgeActivity {
         }
         super.onDestroy();
     }
-                                }
-                            }
-                            request.deny();
-                        });
-                    }
-                });
-            }
-        } catch (Exception ignored) {}
-    }
 
     @Override
     public void onStart() {
