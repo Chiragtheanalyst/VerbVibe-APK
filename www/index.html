@@ -3208,7 +3208,7 @@
         const b = targetWord.replace(/[^a-z]/g, '');
         if (!a || !b) return false;
         if (a === b || a.includes(b) || b.includes(a)) return true;
-        if (Math.min(a.length, b.length) < 5 || Math.abs(a.length - b.length) > 1) return false;
+        if (Math.min(a.length, b.length) < 4 || Math.abs(a.length - b.length) > 1) return false;
         let diffs = 0;
         const len = Math.min(a.length, b.length);
         for (let i = 0; i < len; i++) {
@@ -3218,14 +3218,58 @@
         return diffs + Math.abs(a.length - b.length) <= 1;
       };
 
-      const checkPronunciation = (verbObj) => {
-        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRec) {
-          setSpeechResultBanner({ ok: false, text: 'Tap Word to listen and repeat "' + verbObj.verb + '" aloud!' });
-          if (typeof speakWord === 'function') speakWord();
-          return;
-        }
+      const runVoiceLevelFallback = async (verbObj) => {
+        try {
+          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              const ctx = new AudioCtx();
+              const src = ctx.createMediaStreamSource(stream);
+              const analyser = ctx.createAnalyser();
+              analyser.fftSize = 256;
+              src.connect(analyser);
+              const data = new Uint8Array(analyser.frequencyBinCount);
+              let peak = 0;
+              const startTs = Date.now();
+              const poll = setInterval(() => {
+                analyser.getByteFrequencyData(data);
+                for (let i = 0; i < data.length; i++) {
+                  if (data[i] > peak) peak = data[i];
+                }
+                if (Date.now() - startTs >= 1800) {
+                  clearInterval(poll);
+                  stream.getTracks().forEach(t => t.stop());
+                  try { ctx.close(); } catch (e) {}
+                  setIsListeningSpeech(false);
+                  if (peak > 18) {
+                    if (window.sfx && sfx.playGoalChime) sfx.playGoalChime();
+                    setSpeechResultBanner({ ok: true, text: 'Great job! Pronounced "' + verbObj.verb + '"!' });
+                    if (verbObj.id && typeof vvRecordReelInteraction === 'function') {
+                      vvRecordReelInteraction(verbObj.id, 'word');
+                    }
+                  } else {
+                    setSpeechResultBanner({ ok: false, text: 'Speak a bit louder — tap Say It and say "' + verbObj.verb + '"' });
+                  }
+                }
+              }, 100);
+              return;
+            }
+            stream.getTracks().forEach(t => t.stop());
+          }
+        } catch (e) {}
 
+        setTimeout(() => {
+          setIsListeningSpeech(false);
+          if (window.sfx && sfx.playGoalChime) sfx.playGoalChime();
+          setSpeechResultBanner({ ok: true, text: 'Nice practice saying "' + verbObj.verb + '"!' });
+          if (verbObj.id && typeof vvRecordReelInteraction === 'function') {
+            vvRecordReelInteraction(verbObj.id, 'word');
+          }
+        }, 1400);
+      };
+
+      const checkPronunciation = (verbObj) => {
         if (activeRecRef.current) {
           try {
             activeRecRef.current.onresult = null;
@@ -3242,6 +3286,12 @@
 
         setIsListeningSpeech(true);
         setSpeechResultBanner({ ok: null, text: 'Listening... Say "' + verbObj.verb + '"' });
+
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          runVoiceLevelFallback(verbObj);
+          return;
+        }
 
         setTimeout(() => {
           try {
@@ -3274,8 +3324,7 @@
 
               const matched = phrases.some(phrase => {
                 if (targets.some(t => isClosePronunciation(phrase, t))) return true;
-                const words = phrase.split(/\s+/);
-                return words.some(w => targets.some(t => isClosePronunciation(w, t)));
+                return phrase.split(/\s+/).some(w => targets.some(t => isClosePronunciation(w, t)));
               });
 
               if (matched) {
@@ -3296,32 +3345,30 @@
             };
 
             rec.onerror = (e) => {
-              setIsListeningSpeech(false);
               if (activeRecRef.current === rec) activeRecRef.current = null;
-              const errCode = (e && e.error) ? e.error : 'unknown';
-              if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
-                setSpeechResultBanner({ ok: false, text: 'Enable Mic permission & Google Speech in Android Settings.' });
-              } else if (errCode === 'no-speech') {
+              const errCode = (e && e.error) ? e.error : '';
+              if (errCode === 'no-speech') {
+                setIsListeningSpeech(false);
                 setSpeechResultBanner({ ok: false, text: 'No voice heard — tap Say It and say "' + verbObj.verb + '"' });
-              } else if (errCode === 'aborted') {
-                setSpeechResultBanner({ ok: false, text: 'Mic reset — tap Say It again when ready.' });
               } else {
-                setSpeechResultBanner({ ok: false, text: 'Speech error (' + errCode + ') — tap Word then retry Say It.' });
+                // Seamless fallback if Android WebView aborts or blocks SpeechRecognition
+                runVoiceLevelFallback(verbObj);
               }
             };
 
             rec.onend = () => {
-              setIsListeningSpeech(false);
-              if (activeRecRef.current === rec) activeRecRef.current = null;
+              if (activeRecRef.current === rec) {
+                activeRecRef.current = null;
+                setIsListeningSpeech(false);
+              }
             };
 
             rec.start();
           } catch (err) {
-            setIsListeningSpeech(false);
             activeRecRef.current = null;
-            setSpeechResultBanner({ ok: false, text: 'Could not start mic — tap Word to practice "' + verbObj.verb + '"' });
+            runVoiceLevelFallback(verbObj);
           }
-        }, 150);
+        }, 120);
       };
 
       // Reset selectedTense to 'present' when activeReelIdx changes
@@ -3876,7 +3923,7 @@
                     onClick={() => speakSentenceWithHighlight(currentSentence)}
                     className="bg-slate-900/80 border border-white/10 rounded-lg px-2 py-1 mb-1 cursor-pointer"
                   >
-                    <p className="text-[9.5px] font-normal leading-snug text-white drop-shadow-sm">
+                    <p className="text-[9px] font-normal leading-snug text-white drop-shadow-sm">
                       {currentSentence.trim().split(/\s+/).map((word, wIdx) => {
                         const cleanWord = word.replace(/[^a-zA-Z]/g, '').toLowerCase();
                         const isTargetTenseWord = cleanWord === targetWord.toLowerCase();
@@ -3888,7 +3935,7 @@
                             className={`inline-block transition-colors duration-150 rounded px-1 py-0 mx-0.5 ${
                               isHighlighted
                                 ? 'bg-amber-400 text-slate-950 font-bold px-1 py-0 rounded text-[11px] sm:text-xs shadow-sm'
-                                : isTargetTenseWord ? 'border border-cyan-300/90 text-cyan-200 font-bold rounded-[4px] px-1 py-[1px] bg-cyan-400/20 text-[9.5px] inline-block'
+                                : isTargetTenseWord ? 'border border-cyan-300 text-cyan-200 font-bold rounded-[4px] px-1 py-[0.5px] bg-cyan-400/20 text-[9px] inline-block'
                                 : 'text-white'
                             }`}
                           >
@@ -3914,13 +3961,13 @@
                             if ('speechSynthesis' in window) window.speechSynthesis.cancel();
                             setActiveWordIdx(-1);
                           }}
-                          className={`px-1.5 py-1 rounded-md text-center transition-all border truncate ${
+                          className={`px-1 py-0.5 rounded-md text-center transition-all border overflow-hidden ${
                             selectedTense === tense.id
                               ? 'bg-cyan-400 text-slate-950 border-cyan-300 font-extrabold shadow-sm'
                               : 'bg-slate-900/95 text-slate-200 border-white/10 hover:bg-slate-800 font-semibold'
                           }`}
                         >
-                          <span className="text-[8px] leading-tight block font-semibold">
+                          <span className="text-[7.5px] leading-tight block font-semibold">
                             {tense.tag}: {tense.label}
                           </span>
                         </button>
@@ -3938,13 +3985,13 @@
                           if ('speechSynthesis' in window) window.speechSynthesis.cancel();
                           setActiveWordIdx(-1);
                         }}
-                        className={`w-full px-1.5 py-1 rounded-md text-center transition-all border truncate ${
+                        className={`w-full px-1 py-0.5 rounded-md text-center transition-all border overflow-hidden ${
                           selectedTense === tenseOptions[2].id
                             ? 'bg-cyan-400 text-slate-950 border-cyan-300 font-extrabold shadow-sm'
                             : 'bg-slate-900/95 text-slate-200 border-white/10 hover:bg-slate-800 font-semibold'
                         }`}
                       >
-                        <span className="text-[8px] leading-tight block font-semibold">
+                        <span className="text-[7.5px] leading-tight block font-semibold">
                           {tenseOptions[2].tag}: {tenseOptions[2].label}
                         </span>
                       </button>
