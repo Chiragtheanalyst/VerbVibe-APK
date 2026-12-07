@@ -3268,9 +3268,6 @@
           window.speechSynthesis.cancel();
         }
         if (speechTimerRef.current) clearInterval(speechTimerRef.current);
-          try { activeRecRef.current.abort(); } catch (e) {}
-          activeRecRef.current = null;
-        }
         setActiveWordIdx(-1);
       }, [activeReelIdx]);
 
@@ -3372,9 +3369,6 @@
         if (!('speechSynthesis' in window)) return;
         window.speechSynthesis.cancel();
         if (speechTimerRef.current) clearInterval(speechTimerRef.current);
-          try { activeRecRef.current.abort(); } catch (e) {}
-          activeRecRef.current = null;
-        }
         setActiveWordIdx(-1);
 
         const utterance = new SpeechSynthesisUtterance(window.vvNormalizeSpeechText ? window.vvNormalizeSpeechText(text, false) : text);
@@ -3431,17 +3425,11 @@
 
         utterance.onend = () => {
           if (speechTimerRef.current) clearInterval(speechTimerRef.current);
-          try { activeRecRef.current.abort(); } catch (e) {}
-          activeRecRef.current = null;
-        }
           setActiveWordIdx(-1);
         };
 
         utterance.onerror = () => {
           if (speechTimerRef.current) clearInterval(speechTimerRef.current);
-          try { activeRecRef.current.abort(); } catch (e) {}
-          activeRecRef.current = null;
-        }
           setActiveWordIdx(-1);
         };
 
@@ -5922,10 +5910,6 @@ const [playerName, setPlayerName] = useState(() => {
         }
         window.speechSynthesis.cancel();
         if (speechTimerRef.current) clearInterval(speechTimerRef.current);
-          try { activeRecRef.current.abort(); } catch (e) {}
-          activeRecRef.current = null;
-        }
-
         const activeVerb = ACTION_VERBS[lastReelIdx];
         const sentence = activeVerb.sentences[selectedTense] || activeVerb.sentences.base;
         const words = sentence.split(' ');
@@ -6000,18 +5984,12 @@ const [playerName, setPlayerName] = useState(() => {
           setIsSpeaking(false);
           setHighlightedWordIdx(null);
           if (speechTimerRef.current) clearInterval(speechTimerRef.current);
-          try { activeRecRef.current.abort(); } catch (e) {}
-          activeRecRef.current = null;
-        }
         };
 
         utterance.onerror = () => {
           setIsSpeaking(false);
           setHighlightedWordIdx(null);
           if (speechTimerRef.current) clearInterval(speechTimerRef.current);
-          try { activeRecRef.current.abort(); } catch (e) {}
-          activeRecRef.current = null;
-        }
         };
 
         window.speechSynthesis.speak(utterance);
