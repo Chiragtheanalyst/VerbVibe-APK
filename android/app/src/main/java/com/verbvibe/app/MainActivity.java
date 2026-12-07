@@ -1,4 +1,12 @@
-package com.verbvibe.app;
+﻿package com.verbvibe.app;
+
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.webkit.PermissionRequest;
+import android.webkit.WebChromeClient;
+import android.webkit.WebView;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 import android.content.Context;
 import android.graphics.Color;
@@ -64,6 +72,14 @@ public class MainActivity extends BridgeActivity {
             } else if (preferredEngine != null) {
                 // Retry with system default TTS engine if Google TTS package isn't installed
                 initTtsEngine(null);
+
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.webkit.PermissionRequest;
+import android.webkit.WebChromeClient;
+import android.webkit.WebView;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
             } else {
                 ttsFailed = true;
             }
@@ -223,5 +239,34 @@ public class MainActivity extends BridgeActivity {
             tts.shutdown();
         }
         super.onDestroy();
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.RECORD_AUDIO}, 1001);
+        }
+        try {
+            WebView wv = this.bridge != null ? this.bridge.getWebView() : null;
+            if (wv != null) {
+                wv.setWebChromeClient(new WebChromeClient() {
+                    @Override
+                    public void onPermissionRequest(final PermissionRequest request) {
+                        runOnUiThread(() -> {
+                            for (String res : request.getResources()) {
+                                if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(res)) {
+                                    if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                                        request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                                        return;
+                                    }
+                                }
+                            }
+                            request.deny();
+                        });
+                    }
+                });
+            }
+        } catch (Exception ignored) {}
     }
 }

@@ -3832,31 +3832,56 @@
                     </p>
                   </div>
 
-                  {/* Compact Tense Selector Row */}
-                  <div className="grid grid-cols-3 gap-1">
-                    {tenseOptions.map((tense) => (
+                  {/* Two-Row Tense Selector: Row 1 (Every day, Yesterday), Row 2 (Right now) */}
+                  <div className="space-y-1">
+                    <div className="grid grid-cols-2 gap-1">
+                      {tenseOptions.slice(0, 2).map((tense) => (
+                        <button
+                          key={tense.id}
+                          onClick={() => {
+                            if (verbItem && verbItem.id) {
+                              vvRecordReelInteraction(verbItem.id, 'tense', tense.id);
+                            }
+                            setSelectedTense(tense.id);
+                            if (trackTrophyAction) trackTrophyAction('tensesSwitched');
+                            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                            setActiveWordIdx(-1);
+                          }}
+                          className={`px-1.5 py-1 rounded-md text-center transition-all border truncate ${
+                            selectedTense === tense.id
+                              ? 'bg-cyan-400 text-slate-950 border-cyan-300 font-extrabold shadow-sm'
+                              : 'bg-slate-900/95 text-slate-200 border-white/10 hover:bg-slate-800 font-semibold'
+                          }`}
+                        >
+                          <span className="text-[9.5px] leading-none block truncate">
+                            {tense.tag}: {tense.label}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                    {tenseOptions[2] && (
                       <button
-                        key={tense.id}
+                        key={tenseOptions[2].id}
                         onClick={() => {
                           if (verbItem && verbItem.id) {
-                            vvRecordReelInteraction(verbItem.id, 'tense', tense.id);
+                            vvRecordReelInteraction(verbItem.id, 'tense', tenseOptions[2].id);
                           }
-                          setSelectedTense(tense.id);
+                          setSelectedTense(tenseOptions[2].id);
                           if (trackTrophyAction) trackTrophyAction('tensesSwitched');
                           if ('speechSynthesis' in window) window.speechSynthesis.cancel();
                           setActiveWordIdx(-1);
                         }}
-                        className={`px-1 py-1 rounded-md text-center transition-all border truncate ${
-                          selectedTense === tense.id
+                        className={`w-full px-1.5 py-1 rounded-md text-center transition-all border truncate ${
+                          selectedTense === tenseOptions[2].id
                             ? 'bg-cyan-400 text-slate-950 border-cyan-300 font-extrabold shadow-sm'
                             : 'bg-slate-900/95 text-slate-200 border-white/10 hover:bg-slate-800 font-semibold'
                         }`}
                       >
-                        <span className="text-[9px] leading-none block truncate">
-                          {tense.tag}: {tense.label}
+                        <span className="text-[9.5px] leading-none block truncate">
+                          {tenseOptions[2].tag}: {tenseOptions[2].label}
                         </span>
                       </button>
-                    ))}
+                    )}
                   </div>
 
                 </div>
@@ -7736,6 +7761,7 @@ const [playerName, setPlayerName] = useState(() => {
 </script>
 </body>
 </html>
+
 
 
 
