@@ -238,8 +238,6 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onStart() {
         super.onStart();
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.RECORD_AUDIO}, 1001);
         }
         try {
             WebView wv = this.bridge != null ? this.bridge.getWebView() : null;
@@ -250,7 +248,6 @@ public class MainActivity extends BridgeActivity {
                         runOnUiThread(() -> {
                             for (String res : request.getResources()) {
                                 if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(res)) {
-                                    if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
                                         request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
                                         return;
                                     }
