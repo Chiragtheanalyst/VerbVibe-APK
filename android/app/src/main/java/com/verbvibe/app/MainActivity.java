@@ -2,6 +2,7 @@ package com.verbvibe.app;
 
 
 
+
 import android.Manifest;
 import android.content.pm.PackageManager;
 import android.webkit.PermissionRequest;
@@ -232,6 +233,15 @@ public class MainActivity extends BridgeActivity {
             tts.shutdown();
         }
         super.onDestroy();
+    }
+                                }
+                            }
+                            request.deny();
+                        });
+                    }
+                });
+            }
+        } catch (Exception ignored) {}
     }
 
     @Override

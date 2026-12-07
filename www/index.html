@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
 <script>
@@ -3202,10 +3202,26 @@
         setIsListeningSpeech(false);
       }, [activeReelIdx]);
 
+      const isClosePronunciation = (spokenWord, targetWord) => {
+        if (!spokenWord || !targetWord) return false;
+        const a = spokenWord.replace(/[^a-z]/g, '');
+        const b = targetWord.replace(/[^a-z]/g, '');
+        if (!a || !b) return false;
+        if (a === b || a.includes(b) || b.includes(a)) return true;
+        if (Math.min(a.length, b.length) < 5 || Math.abs(a.length - b.length) > 1) return false;
+        let diffs = 0;
+        const len = Math.min(a.length, b.length);
+        for (let i = 0; i < len; i++) {
+          if (a[i] !== b[i]) diffs++;
+          if (diffs > 1) return false;
+        }
+        return diffs + Math.abs(a.length - b.length) <= 1;
+      };
+
       const checkPronunciation = (verbObj) => {
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRec) {
-          setSpeechResultBanner({ ok: false, text: 'Tap Word to listen and repeat aloud!' });
+          setSpeechResultBanner({ ok: false, text: 'Tap Word to listen and repeat "' + verbObj.verb + '" aloud!' });
           if (typeof speakWord === 'function') speakWord();
           return;
         }
@@ -3237,31 +3253,44 @@
 
             rec.onresult = (event) => {
               setIsListeningSpeech(false);
-              activeRecRef.current = null;
-              const transcripts = [];
+              if (activeRecRef.current === rec) activeRecRef.current = null;
+
+              const phrases = [];
               for (let r = 0; r < event.results.length; r++) {
                 for (let a = 0; a < event.results[r].length; a++) {
-                  transcripts.push(event.results[r][a].transcript.toLowerCase().trim());
+                  const rawT = event.results[r][a].transcript.toLowerCase().trim();
+                  if (rawT) phrases.push(rawT);
                 }
               }
-              const validTargets = [
-                verbObj.verb,
-                verbObj.forms?.base,
-                verbObj.forms?.past,
-                verbObj.forms?.continuous,
-                verbObj.forms?.participle
-              ].filter(Boolean).map(w => w.toLowerCase());
 
-              const matched = transcripts.some(t => validTargets.some(target => t.includes(target)));
+              const targets = [
+                verbObj.verb,
+                verbObj.forms && verbObj.forms.base,
+                verbObj.forms && verbObj.forms.past,
+                verbObj.forms && verbObj.forms.continuous,
+                verbObj.forms && verbObj.forms.participle,
+                verbObj.highlightWords && verbObj.highlightWords.base
+              ].filter(Boolean).map(w => String(w).toLowerCase().trim());
+
+              const matched = phrases.some(phrase => {
+                if (targets.some(t => isClosePronunciation(phrase, t))) return true;
+                const words = phrase.split(/\s+/);
+                return words.some(w => targets.some(t => isClosePronunciation(w, t)));
+              });
+
               if (matched) {
                 if (window.sfx && sfx.playGoalChime) sfx.playGoalChime();
-                setSpeechResultBanner({ ok: true, text: 'Great job! Heard "' + (transcripts[0] || verbObj.verb) + '"' });
-                if (verbObj.id) vvRecordReelInteraction(verbObj.id, 'word');
+                setSpeechResultBanner({ ok: true, text: 'Matched! Heard "' + (phrases[0] || verbObj.verb) + '"' });
+                if (verbObj.id && typeof vvRecordReelInteraction === 'function') {
+                  vvRecordReelInteraction(verbObj.id, 'word');
+                }
               } else {
-                const heardText = transcripts[0] || '';
+                const heard = phrases[0] || '';
                 setSpeechResultBanner({
                   ok: false,
-                  text: heardText ? ('Heard "' + heardText + '" — try "' + verbObj.verb + '"') : ('Try saying "' + verbObj.verb + '"')
+                  text: heard
+                    ? ('Heard "' + heard + '" — say "' + verbObj.verb + '" again')
+                    : ('Didn\'t catch that — say "' + verbObj.verb + '"')
                 });
               }
             };
@@ -3269,15 +3298,15 @@
             rec.onerror = (e) => {
               setIsListeningSpeech(false);
               if (activeRecRef.current === rec) activeRecRef.current = null;
-              const code = (e && e.error) ? e.error : 'unknown';
-              if (code === 'not-allowed' || code === 'service-not-allowed') {
-                setSpeechResultBanner({ ok: false, text: 'Enable Microphone & Google speech in Android Settings.' });
-              } else if (code === 'no-speech') {
-                setSpeechResultBanner({ ok: false, text: 'No voice heard — tap Speak and say "' + verbObj.verb + '"' });
-              } else if (code === 'aborted') {
-                setSpeechResultBanner({ ok: false, text: 'Mic interrupted — tap Word to hear, then tap Speak.' });
+              const errCode = (e && e.error) ? e.error : 'unknown';
+              if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
+                setSpeechResultBanner({ ok: false, text: 'Enable Mic permission & Google Speech in Android Settings.' });
+              } else if (errCode === 'no-speech') {
+                setSpeechResultBanner({ ok: false, text: 'No voice heard — tap Say It and say "' + verbObj.verb + '"' });
+              } else if (errCode === 'aborted') {
+                setSpeechResultBanner({ ok: false, text: 'Mic reset — tap Say It again when ready.' });
               } else {
-                setSpeechResultBanner({ ok: false, text: 'Mic unavailable (' + code + ') — tap Word to practice!' });
+                setSpeechResultBanner({ ok: false, text: 'Speech error (' + errCode + ') — tap Word then retry Say It.' });
               }
             };
 
@@ -3290,9 +3319,9 @@
           } catch (err) {
             setIsListeningSpeech(false);
             activeRecRef.current = null;
-            setSpeechResultBanner({ ok: false, text: 'Tap Word to listen and repeat "' + verbObj.verb + '"' });
+            setSpeechResultBanner({ ok: false, text: 'Could not start mic — tap Word to practice "' + verbObj.verb + '"' });
           }
-        }, 120);
+        }, 150);
       };
 
       // Reset selectedTense to 'present' when activeReelIdx changes
@@ -3753,7 +3782,7 @@
                       </svg>
                     </div>
                     <span className="text-[10px] font-bold text-slate-200">
-                      {isListeningSpeech && activeReelIdx === idx ? 'Listening' : 'Speak'}
+                      {isListeningSpeech && activeReelIdx === idx ? 'Listening' : 'Say It'}
                     </span>
                   </button>
 
