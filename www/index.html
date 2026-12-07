@@ -3866,68 +3866,62 @@
                 )}
 
                 {/* Bottom In-Reel Card (Left Side: stops before Right Action Rail) */}
-                <div className="absolute bottom-2 left-2.5 right-14 max-w-[300px] bg-slate-950/90 backdrop-blur-md border border-white/15 rounded-xl p-2.5 shadow-2xl z-20 select-none transition-all">
-                  
-                  {/* Top Row: Verb Title, Phonetic, and Equalizer Audio Button */}
-                  <div className="flex items-center justify-between mb-1.5">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <h2 className="text-base font-black tracking-wide text-white drop-shadow-sm">
+                <div className="absolute bottom-2.5 left-3 right-14 max-w-[310px] bg-[#070b14]/90 backdrop-blur-md border border-white/15 rounded-xl px-3 py-2.5 shadow-2xl z-20 select-none transition-all">
+
+                  {/* Top Row: Verb Title, Phonetic/Syllables, and Equalizer Audio Button */}
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <div className="flex flex-wrap items-baseline gap-1.5 min-w-0">
+                      <h2 className="text-[15px] font-black tracking-wide text-white leading-none">
                         {verbItem.verb.toUpperCase()}
                       </h2>
-                      {verbItem.syllables && (
-                        <span className="text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 border border-cyan-400/30">
-                          {verbItem.syllables}
-                        </span>
-                      )}
-                      <span className="text-[10px] text-slate-400 font-mono">
-                        {verbItem.phonetic || `/${verbItem.verb.toLowerCase()}/`}
+                      <span className="text-[10.5px] font-normal text-slate-300 leading-none truncate">
+                        {verbItem.phonetic || verbItem.ipa}
                       </span>
-                      {verbItem.isIrregular && (
-                        <span className="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40">
-                          Irregular
+                      {verbItem.syllables && (
+                        <span className="text-[9px] font-medium text-cyan-300/90 leading-none">
+                          {verbItem.syllables}
                         </span>
                       )}
                     </div>
 
-                    {/* Audio pill button with colorful equalizer bars */}
                     <button
-                      onClick={() => speakSentenceWithHighlight(currentSentence)}
-                      className="flex items-center gap-0.5 bg-black/40 border border-white/10 px-2 py-0.5 rounded-full hover:bg-black/60 transition"
-                      title="Play Sentence Audio"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        speakWord();
+                      }}
+                      className="w-7 h-7 shrink-0 rounded-full bg-slate-900/90 border border-cyan-400/35 flex items-center justify-center hover:bg-cyan-400/20 transition-all"
+                      title="Listen to word"
                     >
-                      <span className={`w-0.5 h-2 rounded-full bg-cyan-400 ${(isSpeaking || activeWordIdx !== -1) && activeReelIdx === idx ? 'animate-bounce' : ''}`} />
-                      <span className={`w-0.5 h-3 rounded-full bg-rose-500 ${(isSpeaking || activeWordIdx !== -1) && activeReelIdx === idx ? 'animate-bounce delay-75' : ''}`} />
-                      <span className={`w-0.5 h-3.5 rounded-full bg-cyan-300 ${(isSpeaking || activeWordIdx !== -1) && activeReelIdx === idx ? 'animate-bounce delay-150' : ''}`} />
-                      <span className={`w-0.5 h-2 rounded-full bg-amber-400 ${(isSpeaking || activeWordIdx !== -1) && activeReelIdx === idx ? 'animate-bounce' : ''}`} />
+                      <span className="flex items-end gap-[2px] h-3">
+                        <span className="w-[2.5px] h-1.5 bg-cyan-300 rounded-full"></span>
+                        <span className="w-[2.5px] h-3 bg-rose-400 rounded-full"></span>
+                        <span className="w-[2.5px] h-2 bg-amber-300 rounded-full"></span>
+                        <span className="w-[2.5px] h-2.5 bg-emerald-300 rounded-full"></span>
+                      </span>
                     </button>
                   </div>
 
+                  {/* Speech Status Banner (only shown when active/feedback exists) */}
                   {speechResultBanner && activeReelIdx === idx && (
-                    <div className={`mb-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold border ${
+                    <div className={`mb-1.5 px-2 py-1 rounded-md text-[9.5px] font-semibold leading-tight border ${
                       speechResultBanner.ok === true
-                        ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40'
+                        ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200'
                         : speechResultBanner.ok === false
-                        ? 'bg-amber-500/20 text-amber-200 border-amber-400/40'
-                        : 'bg-rose-500/20 text-rose-200 border-rose-400/40 animate-pulse'
+                          ? 'bg-rose-500/20 border-rose-400/40 text-rose-200'
+                          : 'bg-cyan-500/15 border-cyan-400/35 text-cyan-200'
                     }`}>
                       {speechResultBanner.text}
                     </div>
                   )}
 
-                  {/* Compact High-Contrast Meaning Card */}
-                  <div className="bg-slate-900/85 border border-white/10 rounded-lg px-2 py-1 mb-1.5">
-                    <p className="text-[11px] text-white font-medium leading-tight">
-                      <span className="text-cyan-300 font-extrabold uppercase tracking-wider text-[9px] mr-1">Meaning:</span>
-                      {verbItem.definition || "To hit something hard with your foot."}
+                  {/* Meaning + Sentence Box */}
+                  <div className="bg-[#0d1526]/90 border border-white/10 rounded-lg px-2.5 py-2 mb-2">
+                    <p className="text-[10px] leading-snug text-slate-200 mb-1.5">
+                      <span className="font-bold text-slate-400 uppercase tracking-wider mr-1">Meaning:</span>
+                      <span className="text-white/95">{verbItem.meaning || verbItem.definition}</span>
                     </p>
-                  </div>
 
-                  {/* Sentence Card with Cyan Boxed Target Word */}
-                  <div 
-                    onClick={() => speakSentenceWithHighlight(currentSentence)}
-                    className="bg-slate-900/80 border border-white/10 rounded-lg px-2 py-1 mb-1 cursor-pointer"
-                  >
-                    <p className="text-[9.5px] font-normal leading-snug text-white/95">
+                    <p className="text-[10px] leading-relaxed text-white/95">
                       {currentSentence.trim().split(/\s+/).map((word, wIdx) => {
                         const cleanWord = word.replace(/[^a-zA-Z]/g, '').toLowerCase();
                         const baseVerb = String(verbItem.verb || '').replace(/[^a-zA-Z]/g, '').toLowerCase();
@@ -3956,11 +3950,12 @@
                         return (
                           <span
                             key={wIdx}
-                            className={`inline-block transition-colors duration-150 rounded px-1 py-0 mx-0.5 ${
+                            className={`inline-block transition-colors duration-150 mx-0.5 ${
                               isHighlighted
-                                ? 'bg-amber-400 text-slate-950 font-bold px-1 py-0 rounded text-[11px] sm:text-xs shadow-sm'
-                                : isTargetTenseWord ? 'border border-cyan-300/90 text-cyan-200 font-bold rounded-[4px] px-1 py-[0.5px] bg-cyan-400/20 text-[9px] inline-block'
-                                : 'text-white'
+                                ? 'bg-amber-400 text-slate-950 font-bold rounded-[4px] px-1.5 py-[1px] text-[10px] shadow-sm'
+                                : isTargetTenseWord
+                                  ? 'border border-cyan-400 text-cyan-200 font-semibold rounded-[4px] px-1.5 py-[1px] bg-cyan-500/20 text-[10px]'
+                                  : 'text-white/95'
                             }`}
                           >
                             {word}
@@ -3970,59 +3965,42 @@
                     </p>
                   </div>
 
-                  {/* Two-Row Tense Selector: Row 1 (Every day, Yesterday), Row 2 (Right now) */}
-                  <div className="space-y-1">
-                    <div className="grid grid-cols-2 gap-1">
-                      {tenseOptions.slice(0, 2).map((tense) => (
-                        <button
-                          key={tense.id}
-                          onClick={() => {
-                            if (verbItem && verbItem.id) {
-                              vvRecordReelInteraction(verbItem.id, 'tense', tense.id);
-                            }
-                            setSelectedTense(tense.id);
-                            if (trackTrophyAction) trackTrophyAction('tensesSwitched');
-                            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-                            setActiveWordIdx(-1);
-                          }}
-                          className={`px-1 py-0.5 rounded-md text-center transition-all border overflow-hidden ${
-                            selectedTense === tense.id
-                              ? 'bg-cyan-400 text-slate-950 border-cyan-300 font-extrabold shadow-sm'
-                              : 'bg-slate-900/95 text-slate-200 border-white/10 hover:bg-slate-800 font-semibold'
-                          }`}
-                        >
-                          <span className="text-[7.5px] leading-tight block font-semibold">
-                            {tense.tag}: {tense.label}
-                          </span>
-                        </button>
-                      ))}
+                  {/* Single Compact Tense Row: TENSE: [verb1] [verb2] [verb3] (no Every day / Yesterday / Right now) */}
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                    <span className="text-[9px] font-bold tracking-wider text-slate-400 uppercase shrink-0">
+                      TENSE:
+                    </span>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {tenseOptions.map((tense) => {
+                        const verbOnlyLabel = String(tense.label || '').split('/')[0].trim();
+                        const isSelected = selectedTense === tense.id;
+                        return (
+                          <button
+                            key={tense.id}
+                            onClick={() => {
+                              if (verbItem && verbItem.id) {
+                                vvRecordReelInteraction(verbItem.id, 'tense', tense.id);
+                              }
+                              setSelectedTense(tense.id);
+                              if (trackTrophyAction) trackTrophyAction('tensesSwitched');
+                              if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                              setActiveWordIdx(-1);
+                            }}
+                            className={`px-2.5 py-0.5 rounded-full text-[9.5px] font-semibold transition-all border whitespace-nowrap ${
+                              isSelected
+                                ? 'bg-cyan-400 text-slate-950 border-cyan-300 font-bold shadow-sm'
+                                : 'bg-slate-900/90 text-slate-200 border-white/15 hover:bg-slate-800'
+                            }`}
+                          >
+                            {verbOnlyLabel}
+                          </button>
+                        );
+                      })}
                     </div>
-                    {tenseOptions[2] && (
-                      <button
-                        key={tenseOptions[2].id}
-                        onClick={() => {
-                          if (verbItem && verbItem.id) {
-                            vvRecordReelInteraction(verbItem.id, 'tense', tenseOptions[2].id);
-                          }
-                          setSelectedTense(tenseOptions[2].id);
-                          if (trackTrophyAction) trackTrophyAction('tensesSwitched');
-                          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-                          setActiveWordIdx(-1);
-                        }}
-                        className={`w-full px-1 py-0.5 rounded-md text-center transition-all border overflow-hidden ${
-                          selectedTense === tenseOptions[2].id
-                            ? 'bg-cyan-400 text-slate-950 border-cyan-300 font-extrabold shadow-sm'
-                            : 'bg-slate-900/95 text-slate-200 border-white/10 hover:bg-slate-800 font-semibold'
-                        }`}
-                      >
-                        <span className="text-[7.5px] leading-tight block font-semibold">
-                          {tenseOptions[2].tag}: {tenseOptions[2].label}
-                        </span>
-                      </button>
-                    )}
                   </div>
 
                 </div>
+
                 {/* Interactive Loop Back to Reel 1 Button on Last Reel */}
                 {idx === verbs.length - 1 && (
                   <div className="absolute top-14 inset-x-0 z-30 flex justify-center pointer-events-auto">
