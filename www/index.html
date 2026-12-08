@@ -2581,7 +2581,7 @@
     // ========================================================
     // HYBRID LOCAL (FIRST 15) + CLOUDFLARE R2 & CACHE API (67)
     // ========================================================
-    const VV_R2_VIDEO_BASE = 'https://pub-769a653e0b664fcea441559d370cccb2.r2.dev';
+    const VV_R2_VIDEO_BASE = 'https://pub-769a653e0b664fcea441559d370cccb2.r2.dev/r2_upload_67';
     const VV_BUNDLED_VERB_IDS = new Set([
       'eat', 'run', 'walk', 'jump', 'kick', 'play', 'sleep', 'wash', 'cook', 'read',
       'write', 'draw', 'sing', 'dance', 'smile'
@@ -2589,16 +2589,25 @@
     const VV_VIDEO_CACHE_NAME = 'verbvibe-r2-videos-v1';
     const vvBlobUrlMemory = {};
 
+    function vvGetInitialVideoSrc(verbId, fallbackUrl) {
+      const id = String(verbId || '').toLowerCase().trim();
+      if (!id) return fallbackUrl || '';
+      if (VV_BUNDLED_VERB_IDS.has(id)) {
+        return `./assets/videos/${id}.mp4`;
+      }
+      return vvBlobUrlMemory[id] || `${VV_R2_VIDEO_BASE}/${id}.mp4`;
+    }
+
     async function vvResolveCachedVideoUrl(verbId) {
       const id = String(verbId || '').toLowerCase().trim();
       if (!id) return '';
       if (VV_BUNDLED_VERB_IDS.has(id)) {
-        return ideos/.mp4;
+        return `./assets/videos/${id}.mp4`;
       }
       if (vvBlobUrlMemory[id]) {
         return vvBlobUrlMemory[id];
       }
-      const remoteUrl = ${VV_R2_VIDEO_BASE}/.mp4;
+      const remoteUrl = `${VV_R2_VIDEO_BASE}/${id}.mp4`;
       if (!('caches' in window)) {
         return remoteUrl;
       }
@@ -2623,6 +2632,42 @@
       }
     }
     window.vvResolveCachedVideoUrl = vvResolveCachedVideoUrl;
+
+    const CachedReelVideo = ({ verbId, fallbackUrl, isActive, reelIndex, preload, className }) => {
+      const [src, setSrc] = useState(() => vvGetInitialVideoSrc(verbId, fallbackUrl));
+
+      useEffect(() => {
+        let cancelled = false;
+        vvResolveCachedVideoUrl(verbId).then((resolved) => {
+          if (!cancelled && resolved) setSrc(resolved);
+        });
+        if (isActive) {
+          const allVerbs = window.ORDERED_ACTION_VERBS || [];
+          const curIdx = allVerbs.findIndex(v => v.id === verbId);
+          if (curIdx >= 0) {
+            [allVerbs[curIdx + 1], allVerbs[curIdx + 2]].filter(Boolean).forEach(nextV => {
+              if (!VV_BUNDLED_VERB_IDS.has(String(nextV.id || '').toLowerCase())) {
+                vvResolveCachedVideoUrl(nextV.id);
+              }
+            });
+          }
+        }
+        return () => { cancelled = true; };
+      }, [verbId, isActive]);
+
+      return (
+        <video
+          data-reel-index={reelIndex}
+          src={src}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload={preload || 'auto'}
+          className={className}
+        />
+      );
+    };
 
     function vvGetLevelProgressStats() {
       const unlockedSet = vvGetUnlockedVerbSet();
@@ -3891,13 +3936,11 @@
     onClick={() => speakWord()}
     className="absolute inset-0 w-full h-full cursor-pointer overflow-hidden bg-black z-0"
   >
-    <video
-      data-reel-index={idx}
-      src={verbItem.videoUrl}
-      autoPlay
-      loop
-      muted
-      playsInline
+    <CachedReelVideo
+      verbId={verbItem.id}
+      fallbackUrl={verbItem.videoUrl}
+      isActive={activeReelIdx === idx}
+      reelIndex={idx}
       preload={Math.abs(activeReelIdx - idx) <= 1 ? "auto" : "none"}
       className="w-full h-full object-cover"
     />
@@ -4471,7 +4514,7 @@
                     <div className="absolute inset-0 w-full h-full overflow-hidden bg-black z-0">
                       <video
                         key={heroVerb.id}
-                        src={heroVerb.videoUrl || `./assets/videos/${heroVerb.id}.mp4`}
+                        src={vvGetInitialVideoSrc(heroVerb.id, heroVerb.videoUrl)}
                         autoPlay
                         loop
                         muted
