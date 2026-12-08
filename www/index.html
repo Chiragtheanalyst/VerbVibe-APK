@@ -2634,36 +2634,45 @@
     window.vvResolveCachedVideoUrl = vvResolveCachedVideoUrl;
 
     const CachedReelVideo = ({ verbId, fallbackUrl, isActive, reelIndex, preload, className }) => {
-      const [src, setSrc] = useState(() => vvGetInitialVideoSrc(verbId, fallbackUrl));
+      const videoRef = React.useRef(null);
+      const src = vvGetInitialVideoSrc(verbId, fallbackUrl);
 
       useEffect(() => {
-        let cancelled = false;
-        vvResolveCachedVideoUrl(verbId).then((resolved) => {
-          if (!cancelled && resolved) setSrc(resolved);
-        });
+        const el = videoRef.current;
+        if (!el) return;
         if (isActive) {
-          const allVerbs = window.ORDERED_ACTION_VERBS || [];
-          const curIdx = allVerbs.findIndex(v => v.id === verbId);
-          if (curIdx >= 0) {
-            [allVerbs[curIdx + 1], allVerbs[curIdx + 2]].filter(Boolean).forEach(nextV => {
-              if (!VV_BUNDLED_VERB_IDS.has(String(nextV.id || '').toLowerCase())) {
-                vvResolveCachedVideoUrl(nextV.id);
-              }
-            });
-          }
+          el.muted = true;
+          const p = el.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } else {
+          el.pause();
         }
-        return () => { cancelled = true; };
-      }, [verbId, isActive]);
+      }, [isActive, src]);
 
       return (
         <video
+          ref={videoRef}
+          key={src}
           data-reel-index={reelIndex}
           src={src}
-          autoPlay
+          autoPlay={isActive}
           loop
           muted
           playsInline
-          preload={preload || 'auto'}
+          preload={isActive ? 'auto' : (preload || 'metadata')}
+          onCanPlay={(e) => {
+            if (isActive && e.currentTarget.paused) {
+              e.currentTarget.play().catch(() => {});
+            }
+          }}
+          onError={(e) => {
+            const target = e.currentTarget;
+            if (!target.dataset.retried) {
+              target.dataset.retried = '1';
+              target.load();
+              if (isActive) target.play().catch(() => {});
+            }
+          }}
           className={className}
         />
       );
