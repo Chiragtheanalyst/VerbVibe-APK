@@ -3773,7 +3773,7 @@
                 </div>
 
                 {/* Bottom In-Reel Card (Left Side: stops before Right Action Rail) */}
-                <div className="absolute bottom-2 left-4 right-14 max-w-[330px] bg-slate-950/50 backdrop-blur-sm border border-white/10 rounded-xl p-2.5 shadow-lg z-20 select-none transition-all">
+                <div className="absolute bottom-2 left-4 right-[4.25rem] max-w-[310px] bg-slate-950/50 backdrop-blur-sm border border-white/10 rounded-xl p-2.5 shadow-lg z-20 select-none transition-all">
 
                   {/* Top Row: Verb Title, Syllable Stress / Optional IPA Toggle, and Equalizer Audio Button */}
                   <div className="flex items-center justify-between gap-1.5 mb-1.5">
@@ -3931,7 +3931,7 @@
                           if ('speechSynthesis' in window) window.speechSynthesis.cancel();
                           setActiveWordIdx(-1);
                         }}
-                        className={`text-[7.5px] font-semibold px-1.5 py-0.5 rounded-full leading-tight text-center max-w-full transition-all ${
+                        className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full leading-none leading-tight text-center max-w-full transition-all ${
                           selectedTense === tense.id
                             ? 'bg-cyan-400 text-slate-950 font-bold shadow-sm'
                             : 'bg-black/30 text-slate-300 hover:bg-black/50'
