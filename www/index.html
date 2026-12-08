@@ -2579,15 +2579,15 @@
     window.ORDERED_ACTION_VERBS = ORDERED_ACTION_VERBS;
 
     // ========================================================
-    // HYBRID LOCAL (FIRST 15) + CLOUDFLARE R2 & CACHE API (67)
+    // HYBRID LOCAL (FIRST 15) + CLOUDFLARE R2 & NATIVE DISK CACHE (67)
     // ========================================================
     const VV_R2_VIDEO_BASE = 'https://pub-769a653e0b664fcea441559d370cccb2.r2.dev/r2_upload_67';
     const VV_BUNDLED_VERB_IDS = new Set([
       'eat', 'run', 'walk', 'jump', 'kick', 'play', 'sleep', 'wash', 'cook', 'read',
       'write', 'draw', 'sing', 'dance', 'smile'
     ]);
-    const VV_VIDEO_CACHE_NAME = 'verbvibe-r2-videos-v1';
-    const vvBlobUrlMemory = {};
+    const vvLocalFileUrlMemory = {};
+    const vvInFlightDownloads = {};
 
     function vvGetInitialVideoSrc(verbId, fallbackUrl) {
       const id = String(verbId || '').toLowerCase().trim();
@@ -2595,7 +2595,7 @@
       if (VV_BUNDLED_VERB_IDS.has(id)) {
         return `./assets/videos/${id}.mp4`;
       }
-      return vvBlobUrlMemory[id] || `${VV_R2_VIDEO_BASE}/${id}.mp4`;
+      return vvLocalFileUrlMemory[id] || `${VV_R2_VIDEO_BASE}/${id}.mp4`;
     }
 
     async function vvResolveCachedVideoUrl(verbId) {
@@ -2604,38 +2604,86 @@
       if (VV_BUNDLED_VERB_IDS.has(id)) {
         return `./assets/videos/${id}.mp4`;
       }
-      if (vvBlobUrlMemory[id]) {
-        return vvBlobUrlMemory[id];
+      if (vvLocalFileUrlMemory[id]) {
+        return vvLocalFileUrlMemory[id];
       }
+      if (vvInFlightDownloads[id]) {
+        return vvInFlightDownloads[id];
+      }
+
       const remoteUrl = `${VV_R2_VIDEO_BASE}/${id}.mp4`;
-      if (!('caches' in window)) {
-        return remoteUrl;
-      }
-      try {
-        const cache = await caches.open(VV_VIDEO_CACHE_NAME);
-        let cachedResp = await cache.match(remoteUrl);
-        if (!cachedResp) {
-          const netResp = await fetch(remoteUrl, { mode: 'cors' });
-          if (netResp && netResp.ok) {
-            await cache.put(remoteUrl, netResp.clone());
-            cachedResp = netResp;
-          } else {
-            return remoteUrl;
+
+      vvInFlightDownloads[id] = (async () => {
+        try {
+          const cap = window.Capacitor;
+          const fs = cap && cap.Plugins && cap.Plugins.Filesystem;
+          if (fs && typeof cap.convertFileSrc === 'function') {
+            const filePath = `verbvibe_reels/${id}.mp4`;
+            try {
+              const stat = await fs.stat({ path: filePath, directory: 'CACHE' });
+              if (stat && stat.uri && stat.size > 10000) {
+                const localUrl = cap.convertFileSrc(stat.uri);
+                vvLocalFileUrlMemory[id] = localUrl;
+                return localUrl;
+              }
+            } catch (_) {
+              // File not cached on disk yet — download once via Filesystem.downloadFile
+            }
+
+            if (typeof fs.downloadFile === 'function') {
+              await fs.mkdir({ path: 'verbvibe_reels', directory: 'CACHE', recursive: true }).catch(() => {});
+              const dl = await fs.downloadFile({
+                url: remoteUrl,
+                path: filePath,
+                directory: 'CACHE'
+              });
+              if (dl && dl.path) {
+                const localUrl = cap.convertFileSrc(dl.path);
+                vvLocalFileUrlMemory[id] = localUrl;
+                return localUrl;
+              }
+            }
           }
+        } catch (err) {
+          console.warn('R2 native cache fallback to direct HTTPS:', id, err);
         }
-        const blob = await cachedResp.blob();
-        const blobUrl = URL.createObjectURL(blob);
-        vvBlobUrlMemory[id] = blobUrl;
-        return blobUrl;
-      } catch (err) {
         return remoteUrl;
+      })();
+
+      try {
+        return await vvInFlightDownloads[id];
+      } finally {
+        delete vvInFlightDownloads[id];
       }
     }
     window.vvResolveCachedVideoUrl = vvResolveCachedVideoUrl;
 
     const CachedReelVideo = ({ verbId, fallbackUrl, isActive, reelIndex, preload, className }) => {
       const videoRef = React.useRef(null);
-      const src = vvGetInitialVideoSrc(verbId, fallbackUrl);
+      const [src, setSrc] = useState(() => vvGetInitialVideoSrc(verbId, fallbackUrl));
+      const [loadError, setLoadError] = useState('');
+
+      useEffect(() => {
+        let cancelled = false;
+        setLoadError('');
+        vvResolveCachedVideoUrl(verbId).then((resolved) => {
+          if (!cancelled && resolved && resolved !== src) {
+            setSrc(resolved);
+          }
+        });
+        if (isActive) {
+          const allVerbs = window.ORDERED_ACTION_VERBS || [];
+          const curIdx = allVerbs.findIndex(v => v.id === verbId);
+          if (curIdx >= 0) {
+            [allVerbs[curIdx + 1], allVerbs[curIdx + 2]].filter(Boolean).forEach(nextV => {
+              if (!VV_BUNDLED_VERB_IDS.has(String(nextV.id || '').toLowerCase())) {
+                vvResolveCachedVideoUrl(nextV.id);
+              }
+            });
+          }
+        }
+        return () => { cancelled = true; };
+      }, [verbId, isActive]);
 
       useEffect(() => {
         const el = videoRef.current;
@@ -2650,31 +2698,46 @@
       }, [isActive, src]);
 
       return (
-        <video
-          ref={videoRef}
-          key={src}
-          data-reel-index={reelIndex}
-          src={src}
-          autoPlay={isActive}
-          loop
-          muted
-          playsInline
-          preload={isActive ? 'auto' : (preload || 'metadata')}
-          onCanPlay={(e) => {
-            if (isActive && e.currentTarget.paused) {
-              e.currentTarget.play().catch(() => {});
-            }
-          }}
-          onError={(e) => {
-            const target = e.currentTarget;
-            if (!target.dataset.retried) {
-              target.dataset.retried = '1';
-              target.load();
-              if (isActive) target.play().catch(() => {});
-            }
-          }}
-          className={className}
-        />
+        <React.Fragment>
+          <video
+            ref={videoRef}
+            key={src}
+            data-reel-index={reelIndex}
+            src={src}
+            crossOrigin="anonymous"
+            autoPlay={isActive}
+            loop
+            muted
+            playsInline
+            preload={isActive ? 'auto' : (preload || 'metadata')}
+            onCanPlay={(e) => {
+              setLoadError('');
+              if (isActive && e.currentTarget.paused) {
+                e.currentTarget.play().catch(() => {});
+              }
+            }}
+            onError={(e) => {
+              const target = e.currentTarget;
+              const code = target.error ? target.error.code : 'net';
+              if (!target.dataset.retried) {
+                target.dataset.retried = '1';
+                // Fallback to direct R2 URL without crossOrigin if local/CORS failed
+                target.removeAttribute('crossorigin');
+                target.src = `${VV_R2_VIDEO_BASE}/${String(verbId || '').toLowerCase()}.mp4`;
+                target.load();
+                if (isActive) target.play().catch(() => {});
+              } else {
+                setLoadError(`Video error (${code})`);
+              }
+            }}
+            className={className}
+          />
+          {loadError && isActive && (
+            <div className="absolute top-16 left-1/2 -translate-x-1/2 z-30 px-3 py-1 rounded-full bg-black/75 border border-white/15 text-[11px] text-amber-300">
+              {loadError} • Check internet
+            </div>
+          )}
+        </React.Fragment>
       );
     };
 

@@ -1,5 +1,11 @@
 {
   "appId": "com.verbvibe.app",
   "appName": "VerbVibe",
-  "webDir": "www"
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "*.r2.dev"
+    ]
+  }
 }
