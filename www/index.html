@@ -3937,7 +3937,7 @@
                             : 'bg-black/30 text-slate-300 hover:bg-black/50'
                         }`}
                       >
-                        {tense.label}
+                        {String(tense.label || '').split('/')[0].trim()}
                       </button>
                     ))}
                   </div>
