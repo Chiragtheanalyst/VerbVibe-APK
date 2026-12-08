@@ -4884,6 +4884,12 @@
       const finishBlitz = (finalScore) => {
         setBlitzDone(true);
         setBlitzFinalScore(finalScore);
+        if (trackTrophyAction && finalScore > 0) {
+          trackTrophyAction('quizCorrect', finalScore);
+          if (finalScore >= quizQuestions.length) {
+            trackTrophyAction('perfectQuizzes', 1);
+          }
+        }
         try {
           localStorage.setItem('verbvibe_blitz_date', todayStr);
           localStorage.setItem('verbvibe_blitz_done', 'true');
@@ -5215,32 +5221,31 @@
       const knowItCount = Object.keys(vaultProgress || {}).filter(id => vaultProgress[id]?.status === 'mastered').length;
 
       const trophies = [
-        { id: 'first_step', title: 'First Action', desc: 'Watch or swipe your first verb reel', icon: '⚡', target: 1, statKey: 'reelsViewed', xpReward: 10 },
-        { id: 'accent_explorer', title: 'Accent Explorer', desc: 'Test or switch a voice accent in Settings', icon: '🌐', target: 1, statKey: 'accentChanged', xpReward: 15 },
-        { id: 'quest_starter', title: 'Quest Hunter', desc: 'Complete your first Quest in the Quests tab', icon: '🗡️', target: 1, statKey: 'questsCompleted', xpReward: 20 },
-        { id: 'sharp_ears', title: 'Sharp Ears', desc: 'Listen to 10 word or sentence pronunciations', icon: '🎧', target: 10, statKey: 'audioPlayed', xpReward: 20 },
-        { id: 'tense_shifter', title: 'Tense Shifter', desc: 'Switch verb tenses (Present/Past/Continuous) 10 times', icon: '⏳', target: 10, statKey: 'tensesSwitched', xpReward: 20 },
-        { id: 'knowit_starter', title: 'Brain Locker', desc: 'Mark 5 verbs as Know It! in Verb Vault', icon: '🧠', target: 5, statKey: 'knowItCount', xpReward: 25 },
-        { id: 'knowit_master', title: 'Memory Champion', desc: 'Mark 25 verbs as Know It! in Verb Vault', icon: '⭐', target: 25, statKey: 'knowItCount', xpReward: 75 },
-        { id: 'deck_collector', title: 'Deck Collector', desc: 'Save 5 verbs to your personal Deck', icon: '🔖', target: 5, statKey: 'savedCount', xpReward: 25 },
-        { id: 'reel_explorer', title: 'Reel Explorer', desc: 'Explore 15 action verb reels', icon: '🎬', target: 15, statKey: 'reelsViewed', xpReward: 30 },
-        { id: 'streak_keeper', title: 'Consistent Learner', desc: 'Reach a 3-day learning streak', icon: '📆', target: 3, statKey: 'streak', xpReward: 40 },
-        { id: 'time_traveler', title: 'Time Traveler', desc: 'Practice 30 tense variations across reels', icon: '🕰️', target: 30, statKey: 'tensesSwitched', xpReward: 50 },
-        { id: 'polyglot_ear', title: 'Audio Enthusiast', desc: 'Play 35 audio pronunciations', icon: '🔊', target: 35, statKey: 'audioPlayed', xpReward: 50 },
-        { id: 'deck_curator', title: 'Master Curator', desc: 'Save 20 verbs to your Deck', icon: '📚', target: 20, statKey: 'savedCount', xpReward: 60 },
-        { id: 'quest_veteran', title: 'Quest Veteran', desc: 'Complete 5 Quests in the Quests tab', icon: '🛡️', target: 5, statKey: 'questsCompleted', xpReward: 75 },
-        { id: 'action_master', title: 'Action Addict', desc: 'Watch 50 verb reels', icon: '🔥', target: 50, statKey: 'reelsViewed', xpReward: 80 },
-        { id: 'xp_champion', title: 'XP Champion', desc: 'Earn 250 total XP', icon: '🏆', target: 250, statKey: 'xp', xpReward: 80 },
-        { id: 'grammar_guru', title: 'Grammar Guru', desc: 'Switch verb tenses 75 times across reels', icon: '🧠', target: 75, statKey: 'tensesSwitched', xpReward: 100 },
-        { id: 'half_library', title: 'Vault Architect', desc: 'Save 40 verbs to your personal Deck', icon: '🏛️', target: 40, statKey: 'savedCount', xpReward: 110 },
-        { id: 'sound_virtuoso', title: 'Sound Virtuoso', desc: 'Play 100 word or sentence pronunciations', icon: '🎶', target: 100, statKey: 'audioPlayed', xpReward: 120 },
-        { id: 'full_roster', title: 'Verb Completionist', desc: 'Watch or swipe through all 82 verb reels', icon: '🎯', target: 82, statKey: 'reelsViewed', xpReward: 150 },
+        { id: 'sharp_start', title: 'Sharp Start', desc: 'Answer 3 Grammar Blitz questions correctly', icon: '🎯', target: 3, statKey: 'quizCorrect', xpReward: 15 },
+        { id: 'quest_starter', title: 'Quest Hunter', desc: 'Complete your first daily quest in Quests', icon: '🗡️', target: 1, statKey: 'questsCompleted', xpReward: 20 },
+        { id: 'streak_spark', title: 'Streak Igniter', desc: 'Maintain a 2-day learning streak', icon: '🔥', target: 2, statKey: 'streak', xpReward: 25 },
+        { id: 'knowit_starter', title: 'Brain Locker', desc: 'Master 5 verbs with Know It! in Verb Vault', icon: '🧠', target: 5, statKey: 'knowItCount', xpReward: 25 },
+        { id: 'quiz_ace', title: 'Quiz Ace', desc: 'Answer 10 Grammar Blitz questions correctly', icon: '⚡', target: 10, statKey: 'quizCorrect', xpReward: 35 },
+        { id: 'perfect_blitz', title: 'Flawless Blitz', desc: 'Score 5/5 (100% accuracy) in a Grammar Blitz', icon: '💯', target: 1, statKey: 'perfectQuizzes', xpReward: 40 },
+        { id: 'streak_keeper', title: 'Consistent Learner', desc: 'Reach a 3-day learning streak', icon: '📆', target: 3, statKey: 'streak', xpReward: 45 },
+        { id: 'tense_shifter', title: 'Tense Shifter', desc: 'Actively practice 15 tense switches across verbs', icon: '⏳', target: 15, statKey: 'tensesSwitched', xpReward: 45 },
+        { id: 'quiz_scholar', title: 'Grammar Scholar', desc: 'Answer 25 Grammar Blitz questions correctly', icon: '📘', target: 25, statKey: 'quizCorrect', xpReward: 60 },
+        { id: 'streak_week', title: '7-Day Warrior', desc: 'Keep your streak alive for 7 straight days', icon: '🗓️', target: 7, statKey: 'streak', xpReward: 75 },
+        { id: 'quest_veteran', title: 'Quest Veteran', desc: 'Complete 5 daily quests in the Quests tab', icon: '🛡️', target: 5, statKey: 'questsCompleted', xpReward: 75 },
+        { id: 'knowit_master', title: 'Memory Champion', desc: 'Master 25 verbs with Know It! in Verb Vault', icon: '⭐', target: 25, statKey: 'knowItCount', xpReward: 80 },
+        { id: 'triple_perfect', title: 'Hat-Trick Hero', desc: 'Achieve 3 perfect 5/5 Grammar Blitz scores', icon: '🎩', target: 3, statKey: 'perfectQuizzes', xpReward: 90 },
+        { id: 'xp_champion', title: 'XP Champion', desc: 'Earn 250 total XP through quizzes & quests', icon: '🏆', target: 250, statKey: 'xp', xpReward: 90 },
+        { id: 'quiz_virtuoso', title: 'Quiz Virtuoso', desc: 'Answer 50 Grammar Blitz questions correctly', icon: '🎓', target: 50, statKey: 'quizCorrect', xpReward: 110 },
+        { id: 'streak_fortnight', title: '14-Day Unstoppable', desc: 'Maintain a 14-day daily practice streak', icon: '🌟', target: 14, statKey: 'streak', xpReward: 130 },
+        { id: 'vault_half', title: 'Verb Specialist', desc: 'Master 45 verbs with Know It! in Verb Vault', icon: '🏛️', target: 45, statKey: 'knowItCount', xpReward: 140 },
         { id: 'xp_legend', title: 'XP Legend', desc: 'Earn 500 total XP', icon: '💎', target: 500, statKey: 'xp', xpReward: 150 },
+        { id: 'perfect_master', title: 'Precision Master', desc: 'Achieve 7 perfect 5/5 Grammar Blitz scores', icon: '🎯', target: 7, statKey: 'perfectQuizzes', xpReward: 175 },
+        { id: 'streak_month', title: '30-Day Legend', desc: 'Reach an incredible 30-day learning streak', icon: '👑', target: 30, statKey: 'streak', xpReward: 220 },
+        { id: 'full_mastery', title: '82-Verb Grandmaster', desc: 'Master all 82 action verbs in Verb Vault', icon: '🏅', target: 82, statKey: 'knowItCount', xpReward: 250 },
         { id: 'xp_grandmaster', title: 'VerbVibe Grandmaster', desc: 'Earn 1,000 total XP', icon: '👑', target: 1000, statKey: 'xp', xpReward: 250 },
         { id: 'xp_prestige', title: 'Prestige Ascendant', desc: 'Surpass 2,000 total XP to enter Prestige Rank', icon: '⚡', target: 2000, statKey: 'xp', xpReward: 400 },
         { id: 'xp_immortal', title: 'Immortal Linguist', desc: 'Reach 3,500 total XP', icon: '🌌', target: 3500, statKey: 'xp', xpReward: 600 },
       ];
-
       const getTrophyProgress = (trophy) => {
         const currentVal = trophy.statKey === 'savedCount'
           ? savedCount
@@ -6329,10 +6334,12 @@
             tensesSwitched: 0,
             questsCompleted: 0,
             accentChanged: 0,
+            quizCorrect: 0,
+            perfectQuizzes: 0,
             ...(saved || {})
           };
         } catch {
-          return { reelsViewed: 1, audioPlayed: 0, tensesSwitched: 0, questsCompleted: 0, accentChanged: 0 };
+          return { reelsViewed: 1, audioPlayed: 0, tensesSwitched: 0, questsCompleted: 0, accentChanged: 0, quizCorrect: 0, perfectQuizzes: 0 };
         }
       });
 
@@ -6436,32 +6443,31 @@
       // Automatically award tiered XP once when any Trophy is completed
       useEffect(() => {
         const TROPHY_RULES = [
-          { id: 'first_step', title: 'First Action', target: 1, statKey: 'reelsViewed', xp: 10 },
-          { id: 'accent_explorer', title: 'Accent Explorer', target: 1, statKey: 'accentChanged', xp: 15 },
+          { id: 'sharp_start', title: 'Sharp Start', target: 3, statKey: 'quizCorrect', xp: 15 },
           { id: 'quest_starter', title: 'Quest Hunter', target: 1, statKey: 'questsCompleted', xp: 20 },
-          { id: 'sharp_ears', title: 'Sharp Ears', target: 10, statKey: 'audioPlayed', xp: 20 },
-          { id: 'tense_shifter', title: 'Tense Shifter', target: 10, statKey: 'tensesSwitched', xp: 20 },
+          { id: 'streak_spark', title: 'Streak Igniter', target: 2, statKey: 'streak', xp: 25 },
           { id: 'knowit_starter', title: 'Brain Locker', target: 5, statKey: 'knowItCount', xp: 25 },
-          { id: 'knowit_master', title: 'Memory Champion', target: 25, statKey: 'knowItCount', xp: 75 },
-          { id: 'deck_collector', title: 'Deck Collector', target: 5, statKey: 'savedCount', xp: 25 },
-          { id: 'reel_explorer', title: 'Reel Explorer', target: 15, statKey: 'reelsViewed', xp: 30 },
-          { id: 'streak_keeper', title: 'Consistent Learner', target: 3, statKey: 'streak', xp: 40 },
-          { id: 'time_traveler', title: 'Time Traveler', target: 30, statKey: 'tensesSwitched', xp: 50 },
-          { id: 'polyglot_ear', title: 'Audio Enthusiast', target: 35, statKey: 'audioPlayed', xp: 50 },
-          { id: 'deck_curator', title: 'Master Curator', target: 20, statKey: 'savedCount', xp: 60 },
+          { id: 'quiz_ace', title: 'Quiz Ace', target: 10, statKey: 'quizCorrect', xp: 35 },
+          { id: 'perfect_blitz', title: 'Flawless Blitz', target: 1, statKey: 'perfectQuizzes', xp: 40 },
+          { id: 'streak_keeper', title: 'Consistent Learner', target: 3, statKey: 'streak', xp: 45 },
+          { id: 'tense_shifter', title: 'Tense Shifter', target: 15, statKey: 'tensesSwitched', xp: 45 },
+          { id: 'quiz_scholar', title: 'Grammar Scholar', target: 25, statKey: 'quizCorrect', xp: 60 },
+          { id: 'streak_week', title: '7-Day Warrior', target: 7, statKey: 'streak', xp: 75 },
           { id: 'quest_veteran', title: 'Quest Veteran', target: 5, statKey: 'questsCompleted', xp: 75 },
-          { id: 'action_master', title: 'Action Addict', target: 50, statKey: 'reelsViewed', xp: 80 },
-          { id: 'xp_champion', title: 'XP Champion', target: 250, statKey: 'xp', xp: 80 },
-          { id: 'grammar_guru', title: 'Grammar Guru', target: 75, statKey: 'tensesSwitched', xp: 100 },
-          { id: 'half_library', title: 'Vault Architect', target: 40, statKey: 'savedCount', xp: 110 },
-          { id: 'sound_virtuoso', title: 'Sound Virtuoso', target: 100, statKey: 'audioPlayed', xp: 120 },
-          { id: 'full_roster', title: 'Verb Completionist', target: 82, statKey: 'reelsViewed', xp: 150 },
+          { id: 'knowit_master', title: 'Memory Champion', target: 25, statKey: 'knowItCount', xp: 80 },
+          { id: 'triple_perfect', title: 'Hat-Trick Hero', target: 3, statKey: 'perfectQuizzes', xp: 90 },
+          { id: 'xp_champion', title: 'XP Champion', target: 250, statKey: 'xp', xp: 90 },
+          { id: 'quiz_virtuoso', title: 'Quiz Virtuoso', target: 50, statKey: 'quizCorrect', xp: 110 },
+          { id: 'streak_fortnight', title: '14-Day Unstoppable', target: 14, statKey: 'streak', xp: 130 },
+          { id: 'vault_half', title: 'Verb Specialist', target: 45, statKey: 'knowItCount', xp: 140 },
           { id: 'xp_legend', title: 'XP Legend', target: 500, statKey: 'xp', xp: 150 },
+          { id: 'perfect_master', title: 'Precision Master', target: 7, statKey: 'perfectQuizzes', xp: 175 },
+          { id: 'streak_month', title: '30-Day Legend', target: 30, statKey: 'streak', xp: 220 },
+          { id: 'full_mastery', title: '82-Verb Grandmaster', target: 82, statKey: 'knowItCount', xp: 250 },
           { id: 'xp_grandmaster', title: 'VerbVibe Grandmaster', target: 1000, statKey: 'xp', xp: 250 },
           { id: 'xp_prestige', title: 'Prestige Ascendant', target: 2000, statKey: 'xp', xp: 400 },
           { id: 'xp_immortal', title: 'Immortal Linguist', target: 3500, statKey: 'xp', xp: 600 },
         ];
-
         let claimed = {};
         try { claimed = JSON.parse(localStorage.getItem('verbvibe_claimed_trophies') || '{}'); } catch(e) {}
 
