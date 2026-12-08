@@ -46,6 +46,40 @@ jobs:
           fi
           ls -lh android/app/release-keystore.jks
 
+      - name: Configure Google Maven Central Mirror (Avoid HTTP 429)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat << 'EOF' > ~/.gradle/init.d/maven-mirror.gradle
+          allprojects {
+            buildscript {
+              repositories {
+                all { ArtifactRepository repo ->
+                  if (repo instanceof MavenArtifactRepository && repo.url.toString().contains("repo.maven.apache.org")) {
+                    repo.url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+                  }
+                }
+                mavenCentral()
+              }
+            }
+            repositories {
+              all { ArtifactRepository repo ->
+                if (repo instanceof MavenArtifactRepository && repo.url.toString().contains("repo.maven.apache.org")) {
+                  repo.url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+                }
+              }
+              mavenCentral()
+            }
+          }
+          settingsEvaluated { settings ->
+            settings.pluginManagement {
+              repositories {
+                maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
+                gradlePluginPortal()
+                mavenCentral()
+              }
+            }
+          }
+          EOF
       - name: Build Signed Release AAB & Debug APK
         env:
           ANDROID_KEYSTORE_PATH: release-keystore.jks
