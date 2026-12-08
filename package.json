@@ -17,6 +17,7 @@
     "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "^8.6.0",
     "@capacitor/core": "^8.6.0",
+    "@capacitor/filesystem": "^8.1.6",
     "@capawesome/capacitor-app-update": "^8.1.1",
     "@fontsource/outfit": "^5.3.0",
     "capacitor-billing": "^8.2.0",

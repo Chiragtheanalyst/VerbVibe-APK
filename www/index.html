@@ -2579,18 +2579,21 @@
     window.ORDERED_ACTION_VERBS = ORDERED_ACTION_VERBS;
 
     // ========================================================
-    // HYBRID LOCAL (FIRST 15) + PERSISTENT OFFLINE CACHE (67)
-    // Uses Capacitor Filesystem (DATA dir) + IndexedDB fallback
+    // HYBRID LOCAL (FIRST 15) + TRIPLE OFFLINE CACHE (67)
+    // Layer 1: Capacitor Filesystem (DATA dir -> native local file URL)
+    // Layer 2: Browser Cache API ('verbvibe-reels-v1')
+    // Layer 3: IndexedDB ('VerbVibeOfflineVideosDB')
     // ========================================================
     const VV_R2_VIDEO_BASE = 'https://pub-769a653e0b664fcea441559d370cccb2.r2.dev/r2_upload_67';
+    const VV_VIDEO_CACHE_NAME = 'verbvibe-reels-v1';
     const VV_BUNDLED_VERB_IDS = new Set([
       'eat', 'run', 'walk', 'jump', 'kick', 'play', 'sleep', 'wash', 'cook', 'read',
       'write', 'draw', 'sing', 'dance', 'smile'
     ]);
     const vvResolvedUrlMemory = {};
+    const vvOfflineSavedSet = new Set(VV_BUNDLED_VERB_IDS);
     const vvInFlightDownloads = {};
 
-    // IndexedDB helper (works on both http://localhost and https://localhost)
     function vvOpenVideoDB() {
       return new Promise((resolve, reject) => {
         if (!window.indexedDB) return reject(new Error('No IndexedDB'));
@@ -2678,32 +2681,51 @@
         const canUseCapFs = !!(fs && typeof cap.convertFileSrc === 'function');
         const filePath = `verbvibe_reels/${id}.mp4`;
 
-        // 1. Check Capacitor Filesystem (DATA directory — persists permanently offline)
+        // 1. Check Native Android Disk (Capacitor Filesystem DATA directory)
         if (canUseCapFs) {
           try {
             const stat = await fs.stat({ path: filePath, directory: 'DATA' });
             if (stat && stat.uri && stat.size > 10000) {
               const localUrl = cap.convertFileSrc(stat.uri);
               vvResolvedUrlMemory[id] = localUrl;
+              vvOfflineSavedSet.add(id);
               return localUrl;
             }
           } catch (_) {}
         }
 
-        // 2. Check IndexedDB offline store
+        // 2. Check Browser Cache API ('verbvibe-reels-v1')
+        if ('caches' in window) {
+          try {
+            const cache = await caches.open(VV_VIDEO_CACHE_NAME);
+            const cachedResp = await cache.match(remoteUrl);
+            if (cachedResp) {
+              const blob = await cachedResp.blob();
+              if (blob && blob.size > 10000) {
+                const blobUrl = URL.createObjectURL(blob);
+                vvResolvedUrlMemory[id] = blobUrl;
+                vvOfflineSavedSet.add(id);
+                return blobUrl;
+              }
+            }
+          } catch (_) {}
+        }
+
+        // 3. Check IndexedDB offline store
         const existingBlob = await vvIdbGetBlob(id);
         if (existingBlob && existingBlob.size > 10000) {
           const blobUrl = URL.createObjectURL(existingBlob);
           vvResolvedUrlMemory[id] = blobUrl;
+          vvOfflineSavedSet.add(id);
           return blobUrl;
         }
 
-        // 3. Not cached yet — if offline, return empty or remoteUrl
+        // 4. Not cached locally yet — if offline, return remoteUrl
         if (typeof navigator !== 'undefined' && navigator.onLine === false) {
           return remoteUrl;
         }
 
-        // 4. Download from R2 and persist to Capacitor Filesystem (DATA) + IndexedDB
+        // 5. Online: Download from R2 & save to Native Disk + Cache API + IndexedDB
         try {
           if (canUseCapFs) {
             await fs.mkdir({ path: 'verbvibe_reels', directory: 'DATA', recursive: true }).catch(() => {});
@@ -2716,16 +2738,31 @@
               if (dl && dl.path) {
                 const localUrl = cap.convertFileSrc(dl.path);
                 vvResolvedUrlMemory[id] = localUrl;
+                vvOfflineSavedSet.add(id);
                 return localUrl;
               }
             }
           }
 
-          // Fetch MP4 once and save via Filesystem.writeFile (if available) AND IndexedDB
           const resp = await fetch(remoteUrl, { mode: 'cors' });
           if (resp && resp.ok) {
             const blob = await resp.blob();
             if (blob && blob.size > 10000) {
+              // Save into Cache API ('verbvibe-reels-v1')
+              if ('caches' in window) {
+                try {
+                  const cache = await caches.open(VV_VIDEO_CACHE_NAME);
+                  const headers = new Headers({
+                    'Content-Type': 'video/mp4',
+                    'Cache-Control': 'public, max-age=31536000, immutable'
+                  });
+                  await cache.put(remoteUrl, new Response(blob, { status: 200, headers }));
+                } catch (_) {}
+              }
+              // Save into IndexedDB
+              await vvIdbPutBlob(id, blob);
+
+              // Save to Capacitor Filesystem via writeFile if available
               if (canUseCapFs && typeof fs.writeFile === 'function') {
                 try {
                   const b64 = await vvBlobToBase64(blob);
@@ -2738,18 +2775,20 @@
                   if (written && written.uri) {
                     const localUrl = cap.convertFileSrc(written.uri);
                     vvResolvedUrlMemory[id] = localUrl;
+                    vvOfflineSavedSet.add(id);
                     return localUrl;
                   }
                 } catch (_) {}
               }
-              await vvIdbPutBlob(id, blob);
+
               const blobUrl = URL.createObjectURL(blob);
               vvResolvedUrlMemory[id] = blobUrl;
+              vvOfflineSavedSet.add(id);
               return blobUrl;
             }
           }
         } catch (err) {
-          console.warn('Offline video save error:', id, err);
+          console.warn('Offline video cache error:', id, err);
         }
 
         return remoteUrl;
@@ -2763,28 +2802,30 @@
     }
     window.vvResolveCachedVideoUrl = vvResolveCachedVideoUrl;
 
-    // Pre-warm first 5 cloud reels silently after app boot so Level 1 transitions are instant
+    // Pre-warm first 5 cloud reels in background after boot
     setTimeout(() => {
       ['cry', 'laugh', 'sit', 'stand', 'open'].forEach((id, i) => {
-        setTimeout(() => vvResolveCachedVideoUrl(id), i * 400);
+        setTimeout(() => vvResolveCachedVideoUrl(id), i * 350);
       });
-    }, 2000);
+    }, 1500);
 
     const CachedReelVideo = ({ verbId, fallbackUrl, isActive, reelIndex, preload, className }) => {
       const videoRef = React.useRef(null);
-      const [src, setSrc] = useState(() => vvGetInitialVideoSrc(verbId, fallbackUrl));
+      const id = String(verbId || '').toLowerCase().trim();
+      const [src, setSrc] = useState(() => vvGetInitialVideoSrc(id, fallbackUrl));
+      const [isOfflineReady, setIsOfflineReady] = useState(() => vvOfflineSavedSet.has(id));
 
       useEffect(() => {
         let cancelled = false;
-        vvResolveCachedVideoUrl(verbId).then((resolved) => {
-          if (cancelled || !resolved || resolved === src) return;
-          const el = videoRef.current;
-          // If the remote video is already playing smoothly, don't reset it mid-stream;
-          // the cached local file is saved on disk for instant playback next time.
-          if (el && isActive && !el.paused && el.readyState >= 3) {
-            return;
+        vvResolveCachedVideoUrl(id).then((resolved) => {
+          if (cancelled || !resolved) return;
+          if (vvOfflineSavedSet.has(id)) setIsOfflineReady(true);
+          if (resolved !== src) {
+            const el = videoRef.current;
+            // Don't interrupt smooth remote playback; local file will be used next time
+            if (el && isActive && !el.paused && el.readyState >= 3) return;
+            setSrc(resolved);
           }
-          setSrc(resolved);
         });
         if (isActive) {
           const allVerbs = window.ORDERED_ACTION_VERBS || [];
@@ -2798,7 +2839,7 @@
           }
         }
         return () => { cancelled = true; };
-      }, [verbId, isActive]);
+      }, [id, isActive]);
 
       useEffect(() => {
         const el = videoRef.current;
@@ -2813,34 +2854,42 @@
       }, [isActive, src]);
 
       return (
-        <video
-          ref={videoRef}
-          key={src}
-          data-reel-index={reelIndex}
-          src={src}
-          crossOrigin="anonymous"
-          autoPlay={isActive}
-          loop
-          muted
-          playsInline
-          preload={isActive ? 'auto' : (preload || 'auto')}
-          onCanPlay={(e) => {
-            if (isActive && e.currentTarget.paused) {
-              e.currentTarget.play().catch(() => {});
-            }
-          }}
-          onError={(e) => {
-            const target = e.currentTarget;
-            if (!target.dataset.retried) {
-              target.dataset.retried = '1';
-              target.removeAttribute('crossorigin');
-              target.src = `${VV_R2_VIDEO_BASE}/${String(verbId || '').toLowerCase()}.mp4`;
-              target.load();
-              if (isActive) target.play().catch(() => {});
-            }
-          }}
-          className={className}
-        />
+        <React.Fragment>
+          <video
+            ref={videoRef}
+            key={src}
+            data-reel-index={reelIndex}
+            src={src}
+            crossOrigin={src.startsWith('http') ? 'anonymous' : undefined}
+            autoPlay={isActive}
+            loop
+            muted
+            playsInline
+            preload={isActive ? 'auto' : (preload || 'auto')}
+            onCanPlay={(e) => {
+              if (isActive && e.currentTarget.paused) {
+                e.currentTarget.play().catch(() => {});
+              }
+            }}
+            onError={(e) => {
+              const target = e.currentTarget;
+              // Never overwrite a local/blob source with remote URL when offline
+              if (!target.dataset.retried && navigator.onLine !== false) {
+                target.dataset.retried = '1';
+                target.removeAttribute('crossorigin');
+                target.src = `${VV_R2_VIDEO_BASE}/${id}.mp4`;
+                target.load();
+                if (isActive) target.play().catch(() => {});
+              }
+            }}
+            className={className}
+          />
+          {isActive && !VV_BUNDLED_VERB_IDS.has(id) && (
+            <div className="absolute top-3 right-3 z-20 px-2 py-0.5 rounded-full bg-black/55 border border-white/10 text-[9px] font-semibold text-slate-200 pointer-events-none">
+              {isOfflineReady ? 'Saved offline' : 'Cloud'}
+            </div>
+          )}
+        </React.Fragment>
       );
     };
 
