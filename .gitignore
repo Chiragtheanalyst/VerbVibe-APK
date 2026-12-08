@@ -9,3 +9,7 @@ www/vendor/
 .env.*
 
 *.bak
+
+r2_upload_67/
+*.bak
+

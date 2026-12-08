@@ -2578,6 +2578,52 @@
     const ORDERED_ACTION_VERBS = vvSortVerbsByLevel(ACTION_VERBS);
     window.ORDERED_ACTION_VERBS = ORDERED_ACTION_VERBS;
 
+    // ========================================================
+    // HYBRID LOCAL (FIRST 15) + CLOUDFLARE R2 & CACHE API (67)
+    // ========================================================
+    const VV_R2_VIDEO_BASE = 'https://pub-769a653e0b664fcea441559d370cccb2.r2.dev';
+    const VV_BUNDLED_VERB_IDS = new Set([
+      'eat', 'run', 'walk', 'jump', 'kick', 'play', 'sleep', 'wash', 'cook', 'read',
+      'write', 'draw', 'sing', 'dance', 'smile'
+    ]);
+    const VV_VIDEO_CACHE_NAME = 'verbvibe-r2-videos-v1';
+    const vvBlobUrlMemory = {};
+
+    async function vvResolveCachedVideoUrl(verbId) {
+      const id = String(verbId || '').toLowerCase().trim();
+      if (!id) return '';
+      if (VV_BUNDLED_VERB_IDS.has(id)) {
+        return ideos/.mp4;
+      }
+      if (vvBlobUrlMemory[id]) {
+        return vvBlobUrlMemory[id];
+      }
+      const remoteUrl = ${VV_R2_VIDEO_BASE}/.mp4;
+      if (!('caches' in window)) {
+        return remoteUrl;
+      }
+      try {
+        const cache = await caches.open(VV_VIDEO_CACHE_NAME);
+        let cachedResp = await cache.match(remoteUrl);
+        if (!cachedResp) {
+          const netResp = await fetch(remoteUrl, { mode: 'cors' });
+          if (netResp && netResp.ok) {
+            await cache.put(remoteUrl, netResp.clone());
+            cachedResp = netResp;
+          } else {
+            return remoteUrl;
+          }
+        }
+        const blob = await cachedResp.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        vvBlobUrlMemory[id] = blobUrl;
+        return blobUrl;
+      } catch (err) {
+        return remoteUrl;
+      }
+    }
+    window.vvResolveCachedVideoUrl = vvResolveCachedVideoUrl;
+
     function vvGetLevelProgressStats() {
       const unlockedSet = vvGetUnlockedVerbSet();
       try {
