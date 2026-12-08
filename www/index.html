@@ -2532,6 +2532,83 @@
   }
 ];
 
+    // ========================================================
+    // 3-LEVEL CURRICULUM ORDERING & PROGRESSIVE UNLOCKING
+    // ========================================================
+    const VV_LEVEL_1_IDS = [
+      'eat', 'run', 'walk', 'jump', 'kick', 'play', 'sleep', 'wash', 'cook', 'read',
+      'write', 'draw', 'sing', 'dance', 'smile', 'laugh', 'cry', 'sit', 'stand', 'open',
+      'close', 'push', 'pull', 'give', 'take', 'hold', 'look', 'listen', 'talk', 'help'
+    ];
+    const VV_LEVEL_2_IDS = [
+      'throw', 'catch', 'splash', 'climb', 'paint', 'carry', 'stretch', 'leap', 'slide', 'skate',
+      'swim', 'dive', 'row', 'build', 'fix', 'mix', 'squeeze', 'collect', 'arrange', 'explain',
+      'describe', 'encourage', 'challenge', 'question', 'imagine', 'create', 'protect', 'rescue'
+    ];
+    const VV_LEVEL_3_IDS = [
+      'balance', 'whisper', 'observe', 'measure', 'test', 'record', 'search', 'compare', 'explore', 'navigate',
+      'calculate', 'experiment', 'demonstrate', 'investigate', 'collaborate', 'discover', 'analyze', 'transform',
+      'connect', 'develop', 'achieve', 'assemble', 'maneuver', 'accelerate'
+    ];
+
+    const VV_LEVEL_CONFIG = {
+      1: { level: 1, name: 'Everyday Basics', shortLabel: 'LVL 1 • EVERYDAY', requiredPrev: 0, badgeColor: '#00E676' },
+      2: { level: 2, name: 'School & Sports', shortLabel: 'LVL 2 • SCHOOL & SPORTS', requiredPrev: 10, badgeColor: '#00E5FF' },
+      3: { level: 3, name: 'Advanced & STEM', shortLabel: 'LVL 3 • ADVANCED', requiredPrev: 10, badgeColor: '#FFB300' }
+    };
+
+    function vvGetVerbLevel(verbId) {
+      const id = String(verbId || '').toLowerCase();
+      if (VV_LEVEL_1_IDS.includes(id)) return 1;
+      if (VV_LEVEL_2_IDS.includes(id)) return 2;
+      return 3;
+    }
+
+    function vvSortVerbsByLevel(list) {
+      const orderAll = [...VV_LEVEL_1_IDS, ...VV_LEVEL_2_IDS, ...VV_LEVEL_3_IDS];
+      return [...list].sort((a, b) => {
+        const ia = orderAll.indexOf(String(a.id || '').toLowerCase());
+        const ib = orderAll.indexOf(String(b.id || '').toLowerCase());
+        const rankA = ia === -1 ? 999 : ia;
+        const rankB = ib === -1 ? 999 : ib;
+        return rankA - rankB;
+      }).map(v => ({ ...v, curriculumLevel: vvGetVerbLevel(v.id) }));
+    }
+
+    const ORDERED_ACTION_VERBS = vvSortVerbsByLevel(ACTION_VERBS);
+    window.ORDERED_ACTION_VERBS = ORDERED_ACTION_VERBS;
+
+    function vvGetLevelProgressStats() {
+      const unlockedSet = vvGetUnlockedVerbSet();
+      try {
+        const vp = JSON.parse(localStorage.getItem('verbvibe_vault_progress') || '{}');
+        for (const [id, data] of Object.entries(vp)) {
+          if (data && data.status === 'mastered') unlockedSet.add(id);
+        }
+      } catch (e) {}
+
+      let manualMaxLevel = 1;
+      try {
+        manualMaxLevel = parseInt(localStorage.getItem('verbvibe_manual_unlocked_level') || '1', 10) || 1;
+      } catch (e) {}
+
+      const lvl1Count = VV_LEVEL_1_IDS.filter(id => unlockedSet.has(id)).length;
+      const lvl2Count = VV_LEVEL_2_IDS.filter(id => unlockedSet.has(id)).length;
+      const lvl3Count = VV_LEVEL_3_IDS.filter(id => unlockedSet.has(id)).length;
+
+      const level2Unlocked = manualMaxLevel >= 2 || lvl1Count >= VV_LEVEL_CONFIG[2].requiredPrev;
+      const level3Unlocked = manualMaxLevel >= 3 || (level2Unlocked && lvl2Count >= VV_LEVEL_CONFIG[3].requiredPrev);
+
+      return {
+        lvl1Count,
+        lvl2Count,
+        lvl3Count,
+        level2Unlocked,
+        level3Unlocked,
+        maxUnlockedLevel: level3Unlocked ? 3 : (level2Unlocked ? 2 : 1)
+      };
+    }
+
     const VerbScene = ({ verb, isPlayingAudio, onSceneTap }) => {
       const handleTap = () => {
         sfx.playBlip(520);
@@ -3194,6 +3271,26 @@
       const speechTimerRef = useRef(null);
       const [selectedTense, setSelectedTense] = useState('present');
       const [translationEnabled, setTranslationEnabled] = useState(false);
+      const [levelStats, setLevelStats] = useState(() => vvGetLevelProgressStats());
+
+      useEffect(() => {
+        const refreshLevels = () => setLevelStats(vvGetLevelProgressStats());
+        window.addEventListener('vv-reel-engagement-updated', refreshLevels);
+        window.addEventListener('storage', refreshLevels);
+        return () => {
+          window.removeEventListener('vv-reel-engagement-updated', refreshLevels);
+          window.removeEventListener('storage', refreshLevels);
+        };
+      }, []);
+
+      const unlockLevelNow = (lvl) => {
+        try {
+          const prev = parseInt(localStorage.getItem('verbvibe_manual_unlocked_level') || '1', 10) || 1;
+          localStorage.setItem('verbvibe_manual_unlocked_level', String(Math.max(prev, lvl)));
+        } catch (e) {}
+        setLevelStats(vvGetLevelProgressStats());
+        if (typeof sfx !== 'undefined' && sfx.playGoalChime) sfx.playGoalChime();
+      };
       const activeHomeLang = homeLang || 'hi';
       const vvGetHomeTranslation = (verbItem, langCode) => {
         const key = String((verbItem && (verbItem.id || verbItem.verb)) || '').toLowerCase().trim();
@@ -3681,6 +3778,9 @@
               { id: 'continuous', tag: 'Right now', label: verbItem.vIng || (verbItem.forms ? verbItem.forms.continuous || verbItem.forms.presentParticiple : `${baseForm}ing`) }
             ];
             const isBookmarked = !!savedVerbIds[verbItem.id];
+            const vLevel = verbItem.curriculumLevel || vvGetVerbLevel(verbItem.id);
+            const lvlMeta = VV_LEVEL_CONFIG[vLevel] || VV_LEVEL_CONFIG[1];
+            const isReelLevelLocked = (vLevel === 2 && !levelStats.level2Unlocked) || (vLevel === 3 && !levelStats.level3Unlocked);
 
             return (
               <div
@@ -3688,6 +3788,60 @@
                 data-index={idx}
                 className="reel-card w-full h-full relative snap-start snap-always overflow-hidden flex flex-col justify-between"
               >
+                {/* Top-Left Level Progression Pill */}
+                <div data-level-badge="true" className="absolute top-2.5 left-2.5 z-30 flex items-center gap-1.5 pointer-events-auto">
+                  <span
+                    className="px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wider bg-slate-950/75 backdrop-blur-md border border-white/15 shadow-md"
+                    style={{ color: lvlMeta.badgeColor }}
+                  >
+                    {lvlMeta.shortLabel}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-black/55 text-slate-300 border border-white/10">
+                    {idx + 1}/{verbs.length}
+                  </span>
+                </div>
+
+                {/* Progressive Level Lock Gate (if learner hasn't unlocked this level yet) */}
+                {isReelLevelLocked && (
+                  <div className="absolute inset-0 z-40 bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center">
+                    <div className="w-14 h-14 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center mb-3 shadow-lg">
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke={lvlMeta.badgeColor} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                      </svg>
+                    </div>
+                    <span className="text-[11px] font-black uppercase tracking-widest mb-1" style={{ color: lvlMeta.badgeColor }}>
+                      {lvlMeta.shortLabel} LOCKED
+                    </span>
+                    <h3 className="text-lg font-black text-white mb-1.5">
+                      Complete Level {vLevel - 1} First!
+                    </h3>
+                    <p className="text-xs text-slate-300 max-w-[260px] leading-relaxed mb-4">
+                      Practice <strong className="text-white">{vLevel === 2 ? `${levelStats.lvl1Count}/10` : `${levelStats.lvl2Count}/10`}</strong> Level {vLevel - 1} verbs (tap Sentence or Know It!) to unlock <strong className="text-white">{lvlMeta.name}</strong>.
+                    </p>
+                    <div className="flex flex-col gap-2 w-full max-w-[230px]">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const targetIdx = vLevel === 2 ? 0 : VV_LEVEL_1_IDS.length;
+                          if (containerRef.current) {
+                            containerRef.current.scrollTo({ top: targetIdx * containerRef.current.clientHeight, behavior: 'smooth' });
+                          }
+                        }}
+                        className="w-full py-2.5 rounded-xl bg-cyan-400 text-slate-950 text-xs font-black shadow-md active:scale-95 transition-transform"
+                      >
+                        Go to Level {vLevel - 1} Verbs
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => unlockLevelNow(vLevel)}
+                        className="w-full py-2 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 border border-white/15 text-[11px] font-bold active:scale-95 transition-transform"
+                      >
+                        Unlock Level {vLevel} Now
+                      </button>
+                    </div>
+                  </div>
+                )}
                 {/* Background: Video Layer with Fallback */}
 {verbItem.videoUrl ? (
   <div 
@@ -4583,7 +4737,7 @@
       let seed = 0;
       for (let i = 0; i < dateStr.length; i++) seed += dateStr.charCodeAt(i) * (i + 1);
 
-      const pool = ACTION_VERBS.filter(v => v.forms && v.forms.past && v.forms.continuous);
+      const pool = ORDERED_ACTION_VERBS.filter(v => v.forms && v.forms.past && v.forms.continuous);
       const questions = [];
       const questionTypes = ['past', 'continuous', 'base'];
 
@@ -6230,8 +6384,8 @@
           prevReelIdxRef.current = lastReelIdx;
           trackTrophyAction('reelsViewed');
         }
-        if (activeTab === 'reels' && ACTION_VERBS[lastReelIdx]) {
-          markVerbPracticingIfNew(ACTION_VERBS[lastReelIdx].id);
+        if (activeTab === 'reels' && ORDERED_ACTION_VERBS[lastReelIdx]) {
+          markVerbPracticingIfNew(ORDERED_ACTION_VERBS[lastReelIdx].id);
         }
       }, [lastReelIdx, activeTab]);
 
@@ -6659,7 +6813,7 @@ const [playerName, setPlayerName] = useState(() => {
       // Speak Single Word
       const speakWord = (customWord) => {
         if (isMuted) return;
-        const activeVerb = ACTION_VERBS[lastReelIdx];
+        const activeVerb = ORDERED_ACTION_VERBS[lastReelIdx];
         const wordToSpeak = (typeof customWord === 'string' && customWord) ? customWord : (activeVerb ? (activeVerb.forms[selectedTense] || activeVerb.forms.base || activeVerb.verb) : '');
         speakCustom(window.vvNormalizeSpeechText ? window.vvNormalizeSpeechText(wordToSpeak, selectedTense === "past") : wordToSpeak);
       };
@@ -6700,7 +6854,7 @@ const [playerName, setPlayerName] = useState(() => {
         }
         window.speechSynthesis.cancel();
         if (speechTimerRef.current) clearInterval(speechTimerRef.current);
-        const activeVerb = ACTION_VERBS[lastReelIdx];
+        const activeVerb = ORDERED_ACTION_VERBS[lastReelIdx];
         const sentence = activeVerb.sentences[selectedTense] || activeVerb.sentences.base;
         const words = sentence.split(' ');
 
@@ -6885,7 +7039,7 @@ const [playerName, setPlayerName] = useState(() => {
               <div className={`w-full h-full ${activeTab === 'reels' ? 'block' : 'hidden'}`}>
                 <ReelsTab 
                   activeTab={activeTab}
-                  verbs={ACTION_VERBS}
+                  verbs={ORDERED_ACTION_VERBS}
                   activeReelIdx={lastReelIdx}
                   setActiveReelIdx={setLastReelIdx}
                   selectedTense={selectedTense}
@@ -6907,7 +7061,7 @@ const [playerName, setPlayerName] = useState(() => {
 
               {activeTab === 'deck' && (
                 <DeckTab 
-                  verbs={ACTION_VERBS}
+                  verbs={ORDERED_ACTION_VERBS}
                   savedVerbIds={savedVerbIds}
                   toggleBookmark={toggleBookmark}
                   speakWordCustom={speakCustom}
