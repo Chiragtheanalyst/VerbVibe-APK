@@ -4350,7 +4350,7 @@
                   {/* Meaning Line with Home-Language Translation Toggle */}
                   <div className="mb-1.5">
                     <div className="flex items-start justify-between gap-1.5">
-                      <p className="text-[11.5px] text-slate-200 leading-snug line-clamp-3 flex-1">
+                      <p className="text-[11px] text-slate-200 leading-snug line-clamp-3 flex-1">
                         <span className="text-white font-semibold">Meaning: </span>
                         {verbItem.meaning || verbItem.definition || "To strike out strongly with your foot to propel an object forward!"}
                       </p>
@@ -4377,7 +4377,7 @@
                       const translated = vvGetHomeTranslation(verbItem, activeHomeLang);
                       if (!translated) return null;
                       return (
-                        <p className="text-[11.5px] text-amber-200/95 leading-snug mt-1 bg-amber-400/10 border border-amber-400/25 rounded-md px-2 py-0.5">
+                        <p className="text-[11px] text-amber-200/95 leading-snug mt-1 bg-amber-400/10 border border-amber-400/25 rounded-md px-2 py-0.5">
                           <span className="font-bold text-amber-300">{translated[0]}: </span>
                           <span>{translated[1]}</span>
                         </p>
