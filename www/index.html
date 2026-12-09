@@ -4569,6 +4569,12 @@
             try { localStorage.setItem('verbvibe_knowit_xp_claimed', JSON.stringify(claimedKnowIt)); const cr = JSON.parse(localStorage.getItem('verbvibe_knowit_xp_credited') || '{}'); cr[verbId] = true; localStorage.setItem('verbvibe_knowit_xp_credited', JSON.stringify(cr)); } catch(e) {}
             if (setXp) setXp(prev => prev + 10);
           }
+          // Show 1 interstitial ad when learner taps "Know It!" in the Deck tab
+          setTimeout(() => {
+            if (window.VerbVibeAds && typeof window.VerbVibeAds.showQuizInterstitial === 'function') {
+              window.VerbVibeAds.showQuizInterstitial();
+            }
+          }, 350);
         } else {
           sfx.playBlip(540);
           setVaultProgress(prev => {
@@ -8869,7 +8875,7 @@ const [playerName, setPlayerName] = useState(() => {
             <h3>2. Microphone Access (Pronunciation Practice)</h3>
       <p>VerbVibe requests optional microphone access (<code>RECORD_AUDIO</code>) only when a user taps the <strong>Speak</strong> button to practice pronouncing action verbs. Voice input is processed in real time by the device's built-in speech recognition service to check pronunciation accuracy. VerbVibe does not record, store, or transmit voice recordings to developer servers.</p>
       <h3>3. Third-Party Advertising (Google AdMob)</h3>
-      <p>VerbVibe uses <strong>Google AdMob</strong> (Google Mobile Ads SDK) to display non-intrusive banner ads, optional rewarded video ads, and interstitial ads only at natural breaks after completing a Blitz round (never interrupting the learning reels). All network traffic from the Google Mobile Ads SDK is encrypted in transit via HTTPS. To deliver, measure, and prevent fraud on ads, Google AdMob may automatically process limited technical information, including:</p>
+      <p>VerbVibe uses <strong>Google AdMob</strong> (Google Mobile Ads SDK) to display non-intrusive banner ads, optional rewarded video ads, and interstitial ads only at natural breaks after completing a Blitz round or marking a verb as mastered in the Deck tab (never interrupting active learning reels). All network traffic from the Google Mobile Ads SDK is encrypted in transit via HTTPS. To deliver, measure, and prevent fraud on ads, Google AdMob may automatically process limited technical information, including:</p>
       <ul>
         <li><strong>Device and Other Identifiers:</strong> App Set ID only (the Android Advertising ID is not collected or transmitted for child-directed audiences).</li>
         <li><strong>Approximate Location:</strong> General region estimated from the device's IP address (VerbVibe does not request GPS or precise location permissions).</li>
