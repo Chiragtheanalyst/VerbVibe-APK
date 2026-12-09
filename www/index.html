@@ -4148,7 +4148,8 @@
             const isBookmarked = !!savedVerbIds[verbItem.id];
             const vLevel = verbItem.curriculumLevel || vvGetVerbLevel(verbItem.id);
             const lvlMeta = VV_LEVEL_CONFIG[vLevel] || VV_LEVEL_CONFIG[1];
-            const isVerbAdUnlocked = adUnlockedVerbs.has(String(verbItem.id || '').toLowerCase().trim());
+            const isAppAdFree = (typeof window !== 'undefined' && window.vvIsAdsRemoved) ? window.vvIsAdsRemoved() : (localStorage.getItem('verbvibe_ads_removed') === 'true');
+            const isVerbAdUnlocked = isAppAdFree || adUnlockedVerbs.has(String(verbItem.id || '').toLowerCase().trim());
             const isReelLevelLocked = !isVerbAdUnlocked && ((vLevel === 2 && !levelStats.level2Unlocked) || (vLevel === 3 && !levelStats.level3Unlocked));
 
             return (
@@ -7636,6 +7637,41 @@ const [playerName, setPlayerName] = useState(() => {
                           </button>
                         </div>
                       ))}
+                      {/* Featured One-Time Upgrade: Remove All Ads Forever (₹199) */}
+                      <div className="mt-2 p-3 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-cyan-500/15 to-amber-500/15 border border-emerald-400/35 flex items-center justify-between gap-2.5">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-sm font-black text-white">Remove Ads Forever</span>
+                            <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
+                              ONE-TIME
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-slate-300 mt-0.5">
+                            Ad-free across all tabs + instant word unlocks
+                          </div>
+                        </div>
+                        {localStorage.getItem('verbvibe_ads_removed') === 'true' ? (
+                          <span className="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold flex-shrink-0">
+                            Active ✓
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              sfx.playBlip(640);
+                              if (window.vvTriggerIapRemoveAds) {
+                                window.vvTriggerIapRemoveAds(() => {
+                                  sfx.playGoalChime();
+                                  setXp(prev => prev);
+                                });
+                              }
+                            }}
+                            className="px-3.5 py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-black flex-shrink-0 active:scale-95 transition-transform shadow-md"
+                          >
+                            ₹199
+                          </button>
+                        )}
+                      </div>
                     </div>
                   )}
 
@@ -7822,6 +7858,52 @@ const [playerName, setPlayerName] = useState(() => {
                     <button onClick={() => setIsSettingsOpen(false)} className="w-7 h-7 rounded-full glass-pill flex items-center justify-center text-slate-300">
                       <Icon name="x" size={14}/>
                     </button>
+                  </div>
+
+                  {/* Remove Ads Forever (₹199) Upgrade Card */}
+                  <div className="p-3 rounded-2xl bg-gradient-to-r from-emerald-500/15 to-cyan-500/15 border border-emerald-400/30 flex items-center justify-between gap-2.5">
+                    <div className="min-w-0">
+                      <div className="text-xs font-black text-white">Remove Ads Forever</div>
+                      <div className="text-[10px] text-slate-300 mt-0.5">
+                        {localStorage.getItem('verbvibe_ads_removed') === 'true'
+                          ? 'Thank you! All ads are permanently disabled.'
+                          : 'Disable all banner & interstitial ads app-wide'}
+                      </div>
+                      {localStorage.getItem('verbvibe_ads_removed') !== 'true' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (window.vvRestoreRemoveAds) {
+                              window.vvRestoreRemoveAds(() => setXp(prev => prev));
+                            }
+                          }}
+                          className="mt-1 text-[10px] font-bold text-cyan-300 underline hover:text-cyan-200"
+                        >
+                          Restore Purchase
+                        </button>
+                      )}
+                    </div>
+                    {localStorage.getItem('verbvibe_ads_removed') === 'true' ? (
+                      <span className="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-extrabold flex-shrink-0">
+                        Ad-Free ✓
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sfx.playBlip(640);
+                          if (window.vvTriggerIapRemoveAds) {
+                            window.vvTriggerIapRemoveAds(() => {
+                              sfx.playGoalChime();
+                              setXp(prev => prev);
+                            });
+                          }
+                        }}
+                        className="px-3.5 py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-black flex-shrink-0 active:scale-95 transition-transform shadow-sm"
+                      >
+                        ₹199
+                      </button>
+                    )}
                   </div>
 
                   {/* Home Language Dropdown for Card Translation Toggle */}
@@ -8694,12 +8776,31 @@ const [playerName, setPlayerName] = useState(() => {
         }
       }
 
+      const isAdFreePurchased = () => {
+        try { return localStorage.getItem('verbvibe_ads_removed') === 'true'; } catch (e) { return false; }
+      };
+
       window.VerbVibeAds = {
-        init,
-        showQuestsBanner,
+        init: async () => {
+          if (isAdFreePurchased()) { hideQuestsBanner(); return; }
+          return init();
+        },
+        showQuestsBanner: async () => {
+          if (isAdFreePurchased()) { hideQuestsBanner(); return; }
+          return showQuestsBanner();
+        },
         hideQuestsBanner,
-        showQuizInterstitial,
-        watchDoubleXp,
+        showQuizInterstitial: async () => {
+          if (isAdFreePurchased()) return;
+          return showQuizInterstitial();
+        },
+        watchDoubleXp: async (onRewarded) => {
+          if (isAdFreePurchased()) {
+            if (typeof onRewarded === 'function') onRewarded();
+            return true;
+          }
+          return watchDoubleXp(onRewarded);
+        },
       };
 
       window.addEventListener('load', function () {
@@ -8883,7 +8984,7 @@ const [playerName, setPlayerName] = useState(() => {
       </ul>
       <p>Learn more about how Google uses data from partner apps at: <strong>policies.google.com/technologies/partner-sites</strong></p>
       <h3>4. Optional In-App Purchases &amp; Parental Gate</h3>
-      <p>VerbVibe offers optional XP packs and cosmetic profile items processed securely through Google Play Billing. All purchase screens and payment prompts are protected behind a <strong>Parental Gate</strong> so that only a parent or guardian can view or authorize transactions.</p>
+      <p>VerbVibe offers an optional one-time Remove Ads upgrade, XP packs, and cosmetic profile items processed securely through Google Play Billing. All purchase screens and payment prompts are protected behind a <strong>Parental Gate</strong> so that only a parent or guardian can view or authorize transactions.</p>
       <h3>5. Children's Privacy &amp; Google Play Families Policy</h3>
       <p>Because VerbVibe's audience includes children under 13, we comply with applicable children's privacy regulations (including COPPA and GDPR) and configure Google AdMob for child-directed treatment (<code>tagForChildDirectedTreatment</code> and <code>tagForUnderAgeOfConsent</code>) with a maximum ad content rating of <strong>G (General Audiences)</strong>.</p>
       <ul>
