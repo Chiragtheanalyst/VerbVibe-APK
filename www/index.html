@@ -7325,8 +7325,29 @@ const [playerName, setPlayerName] = useState(() => {
         window.speechSynthesis.speak(utterance);
       };
       // Tab switcher with voice cutoff
+      const tabHistoryRef = React.useRef([]);
+      const navStateRef = React.useRef({
+        isSettingsOpen: false,
+        isArmoryOpen: false,
+        showOnboarding: false,
+        activeTab: 'reels'
+      });
+
+      React.useEffect(() => {
+        navStateRef.current = {
+          isSettingsOpen,
+          isArmoryOpen,
+          showOnboarding,
+          activeTab
+        };
+      }, [isSettingsOpen, isArmoryOpen, showOnboarding, activeTab]);
+
       const handleTabSwitch = (tabKey) => {
         if (tabKey === activeTab) return;
+        tabHistoryRef.current.push(activeTab);
+        if (tabHistoryRef.current.length > 15) {
+          tabHistoryRef.current.shift();
+        }
         sfx.playWhoosh();
         if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
@@ -7334,6 +7355,71 @@ const [playerName, setPlayerName] = useState(() => {
         setIsSpeaking(false);
         setActiveTab(tabKey);
       };
+
+      // Android hardware/gesture Back button handler: close open modals first, then return to previous tab
+      React.useEffect(() => {
+        const handleAndroidBack = () => {
+          const pgModal = document.getElementById('vvParentalGateModal');
+          if (pgModal && !pgModal.hidden && pgModal.style.display !== 'none') {
+            pgModal.hidden = true;
+            pgModal.style.display = '';
+            return true;
+          }
+          const st = navStateRef.current;
+          if (st.isSettingsOpen) {
+            setIsSettingsOpen(false);
+            return true;
+          }
+          if (st.isArmoryOpen) {
+            setIsArmoryOpen(false);
+            return true;
+          }
+          if (st.showOnboarding) {
+            setShowOnboarding(false);
+            return true;
+          }
+          if (tabHistoryRef.current.length > 0) {
+            const prevTab = tabHistoryRef.current.pop();
+            if (prevTab && prevTab !== st.activeTab) {
+              if ('speechSynthesis' in window) {
+                try { window.speechSynthesis.cancel(); } catch (_) {}
+              }
+              setIsSpeaking(false);
+              setActiveTab(prevTab);
+              return true;
+            }
+          }
+          return false;
+        };
+
+        let capListenerHandle = null;
+        const appPlugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+        if (appPlugin && typeof appPlugin.addListener === 'function') {
+          Promise.resolve(
+            appPlugin.addListener('backButton', () => {
+              const handled = handleAndroidBack();
+              if (!handled && typeof appPlugin.exitApp === 'function') {
+                appPlugin.exitApp();
+              }
+            })
+          ).then(handle => { capListenerHandle = handle; }).catch(() => {});
+        }
+
+        const onDocumentBack = (ev) => {
+          if (handleAndroidBack()) {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+          }
+        };
+        document.addEventListener('backbutton', onDocumentBack, false);
+
+        return () => {
+          document.removeEventListener('backbutton', onDocumentBack, false);
+          if (capListenerHandle && typeof capListenerHandle.remove === 'function') {
+            capListenerHandle.remove();
+          }
+        };
+      }, []);
 
       return (
         <div className="w-full h-full flex flex-col items-center justify-center bg-black overflow-hidden font-outfit">
