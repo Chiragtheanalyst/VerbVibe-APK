@@ -2553,8 +2553,8 @@
 
     const VV_LEVEL_CONFIG = {
       1: { level: 1, name: 'Everyday Basics', shortLabel: 'LVL 1 • EVERYDAY', requiredPrev: 0, badgeColor: '#00E676' },
-      2: { level: 2, name: 'School & Sports', shortLabel: 'LVL 2 • SCHOOL & SPORTS', requiredPrev: 15, badgeColor: '#00E5FF' },
-      3: { level: 3, name: 'Advanced & STEM', shortLabel: 'LVL 3 • ADVANCED', requiredPrev: 15, badgeColor: '#FFB300' }
+      2: { level: 2, name: 'School & Sports', shortLabel: 'LVL 2 • SCHOOL & SPORTS', requiredPrev: 30, badgeColor: '#00E5FF' },
+      3: { level: 3, name: 'Advanced & STEM', shortLabel: 'LVL 3 • ADVANCED', requiredPrev: 25, badgeColor: '#FFB300' }
     };
 
     function vvGetVerbLevel(verbId) {
@@ -4184,7 +4184,7 @@
                       Complete Level {vLevel - 1} First!
                     </h3>
                     <p className="text-xs text-slate-300 max-w-[260px] leading-relaxed mb-4">
-                      Practice <strong className="text-white">{vLevel === 2 ? `${levelStats.lvl1Count}/15` : `${levelStats.lvl2Count}/15`}</strong> Level {vLevel - 1} verbs (tap Sentence or Know It!) to unlock all of <strong className="text-white">{lvlMeta.name}</strong>.
+                      Practice <strong className="text-white">{vLevel === 2 ? `${levelStats.lvl1Count}/30` : `${levelStats.lvl2Count}/25`}</strong> Level {vLevel - 1} verbs (tap Sentence or Know It!) to unlock all of <strong className="text-white">{lvlMeta.name}</strong>.
                     </p>
                     <div className="flex flex-col gap-2 w-full max-w-[230px]">
                       <button
