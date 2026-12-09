@@ -23,6 +23,7 @@ import android.widget.Toast;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -174,6 +175,29 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                WebView wv = (bridge != null) ? bridge.getWebView() : null;
+                if (wv != null) {
+                    wv.evaluateJavascript(
+                        "(function(){ return (typeof window.vvHandleAndroidBack === 'function' && window.vvHandleAndroidBack()) ? 'true' : 'false'; })();",
+                        result -> {
+                            if (result == null || !result.contains("true")) {
+                                setEnabled(false);
+                                getOnBackPressedDispatcher().onBackPressed();
+                                setEnabled(true);
+                            }
+                        }
+                    );
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                    setEnabled(true);
+                }
+            }
+        });
 
         getWindow().setStatusBarColor(Color.parseColor("#0B0F19"));
         getWindow().setNavigationBarColor(Color.parseColor("#0B0F19"));

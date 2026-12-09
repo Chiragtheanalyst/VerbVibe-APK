@@ -7367,6 +7367,7 @@ const [playerName, setPlayerName] = useState(() => {
 
       // Android hardware/gesture Back button handler: Privacy Policy -> Settings/Rings -> Previous Tab -> Exit
       React.useEffect(() => {
+        window.vvHandleAndroidBack = () => handleAndroidBack();
         const handleAndroidBack = () => {
           const now = Date.now();
           if (now - lastBackHandledAtRef.current < 350) {
