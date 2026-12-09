@@ -2350,7 +2350,7 @@
     category: 'Science',
     definition: 'To look closely at every small part of something to understand it.',
     isIrregular: false,
-    forms: { base: 'ANALYSE', past: 'ANALYSED', continuous: 'ANALYSING', participle: 'ANALYSED' },
+    forms: { base: 'analyse', past: 'ANALYSED', continuous: 'ANALYSING', participle: 'ANALYSED' },
     sentences: {
       base: 'We ANALYSE the tiny water drops under a microscope.',
       past: 'We ANALYSED the tiny water drops under a microscope.',
@@ -2548,7 +2548,7 @@
     ];
     const VV_LEVEL_3_IDS = [
       'balance', 'whisper', 'observe', 'measure', 'test', 'record', 'search', 'compare', 'explore', 'navigate',
-      'calculate', 'experiment', 'demonstrate', 'investigate', 'collaborate', 'discover', 'ANALYSE', 'transform',
+      'calculate', 'experiment', 'demonstrate', 'investigate', 'collaborate', 'discover', 'analyse', 'transform',
       'connect', 'develop', 'achieve', 'assemble', 'manoeuvre', 'accelerate'
     ];
 
@@ -4350,7 +4350,7 @@
                   {/* Meaning Line with Home-Language Translation Toggle */}
                   <div className="mb-1.5">
                     <div className="flex items-start justify-between gap-1.5">
-                      <p className="text-[11px] text-slate-200 leading-snug line-clamp-2 flex-1">
+                      <p className="text-[11.5px] text-slate-200 leading-snug line-clamp-3 flex-1">
                         <span className="text-white font-semibold">Meaning: </span>
                         {verbItem.meaning || verbItem.definition || "To strike out strongly with your foot to propel an object forward!"}
                       </p>
@@ -4377,7 +4377,7 @@
                       const translated = vvGetHomeTranslation(verbItem, activeHomeLang);
                       if (!translated) return null;
                       return (
-                        <p className="text-[11px] text-amber-200/95 leading-snug mt-1 bg-amber-400/10 border border-amber-400/25 rounded-md px-1.5 py-0.5">
+                        <p className="text-[11.5px] text-amber-200/95 leading-snug mt-1 bg-amber-400/10 border border-amber-400/25 rounded-md px-2 py-0.5">
                           <span className="font-bold text-amber-300">{translated[0]}: </span>
                           <span>{translated[1]}</span>
                         </p>
@@ -4390,7 +4390,7 @@
                     onClick={() => speakSentenceWithHighlight(currentSentence)}
                     className="bg-black/35 border border-white/5 rounded-lg p-2 mb-2 cursor-pointer"
                   >
-                    <p className="text-[12.5px] sm:text-[13px] font-medium leading-relaxed text-white drop-shadow-sm">
+                    <p className="text-[11px] sm:text-xs font-medium leading-relaxed text-white drop-shadow-sm">
                       {currentSentence.trim().split(/\s+/).map((word, wIdx) => {
                         const cleanWord = word.replace(/[^a-zA-Z]/g, '').toLowerCase();
                         const baseForm = String((verbItem.forms && verbItem.forms.base) || verbItem.v1 || verbItem.verb || '').replace(/[^a-zA-Z]/g, '').toLowerCase();
@@ -4429,9 +4429,9 @@
                             key={wIdx}
                             className={`inline-block transition-colors duration-150 rounded px-1 py-0 mx-0.5 ${
                               isHighlighted
-                                ? 'bg-amber-400 text-slate-950 font-bold px-1 py-0 rounded text-[12.5px] sm:text-[13px] shadow-sm'
+                                ? 'bg-amber-400 text-slate-950 font-bold px-1 py-0 rounded text-[11px] sm:text-xs shadow-sm'
                                 : isTargetTenseWord
-                                ? 'border border-cyan-400/80 text-cyan-300 font-bold rounded px-1 py-0 bg-cyan-500/10 text-[12.5px] sm:text-[13px]'
+                                ? 'border border-cyan-400/80 text-cyan-300 font-bold rounded px-1 py-0 bg-cyan-500/10 text-[11px] sm:text-xs'
                                 : 'text-white'
                             }`}
                           >
@@ -5915,7 +5915,7 @@
         showLogo: true,
         title: 'Learn 82 Action Verbs Visually',
         desc: 'VerbVibe turns 82 everyday English action verbs into short, looping anime video reels so you can see each word in action instead of memorising plain lists.',
-        highlight: 'Watch • Listen • Speak'
+        highlight: 'Watch • Listen • Master'
       },
       {
         badge: 'Interactive Reels',
@@ -5924,7 +5924,7 @@
         highlight: 'Present • Past • Continuous'
       },
       {
-        badge: 'Verb Vault',
+        badge: 'Deck Tab',
         title: 'Flashcard, Saved & Know It!',
         desc: 'Search and filter all 82 verbs by category, bookmark favourites to Saved, mark mastered words with Know It! (+10 XP), and practise Today’s Flashcard (+15 XP).',
         highlight: 'Know It! • Saved • Flashcard'
@@ -5937,9 +5937,9 @@
       },
       {
         badge: 'Ranks & Trophies',
-        title: 'Climb 7 Ranks & Unlock 20 Trophies',
-        desc: 'Earn XP across reels, flashcards, and quizzes to rise through 7 rank tiers—from Rookie Learner to Mythic Verb Deity—and unlock all 20 achievement trophies.',
-        highlight: '7 Rank Tiers • 20 Trophies'
+        title: 'Climb 7 Ranks & Unlock 24 Trophies',
+        desc: 'Earn XP across reels, flashcards, and quizzes to rise through 7 rank tiers—from Rookie Learner to Mythic Verb Deity—unlock all 24 achievement trophies, and collect custom avatar rings in the Ring Armory.',
+        highlight: '7 Ranks • 24 Trophies • Rings'
       }
     ];
 
