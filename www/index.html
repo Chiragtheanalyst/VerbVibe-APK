@@ -428,6 +428,7 @@
       { id: 'imperial_sovereign', name: 'Lotus Emperor', cost: 0, iapOnly: true, priceInr: 299, productId: 'ring_imperial_sovereign', tier: 'VIP Mythic', ringClass: 'vv-ring-sovereign-vip', accent: '#34D399', secondary: '#FBBF24', desc: 'Prismatic lotus mandala & ruby crown' },
       { id: 'astral_zenith', name: 'Astral Zenith', cost: 0, iapOnly: true, priceInr: 399, productId: 'ring_astral_zenith', tier: 'VIP Ultimate', ringClass: 'vv-ring-zenith', accent: '#FDE047', secondary: '#38BDF8', desc: 'Celestial wings, orbiting gems & diamond crown' }
     ];
+    window.VV_RING_CATALOG_REF = RING_CATALOG;
 
     const VerbVibeCircularFrame = ({ dp, ringId = 'rusty_iron', px = 64, fallbackContent }) => {
       const ring = RING_CATALOG.find(r => r.id === ringId) || RING_CATALOG[0];
@@ -7876,36 +7877,17 @@ const [playerName, setPlayerName] = useState(() => {
                         {localStorage.getItem('verbvibe_ads_removed') !== 'true' && (
                           <button
                             type="button"
-                            onClick={async () => {
-                              try {
-                                const billing = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BillingPlugin;
-                                if (!billing || typeof billing.queryPurchases !== 'function') {
-                                  alert('Open VerbVibe installed from Google Play Testing/Store to restore purchases.');
-                                  return;
-                                }
-                                let list = [];
-                                for (const t of ['inapp', 'INAPP']) {
-                                  try {
-                                    const res = await billing.queryPurchases({ type: t });
-                                    const parsed = (res && typeof res.value === 'string') ? JSON.parse(res.value) : res;
-                                    const arr = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.purchases) ? parsed.purchases : []);
-                                    if (arr.length) { list = arr; break; }
-                                  } catch (_) {}
-                                }
-                                const found = list.some(p => p && (p.productId === 'remove_ads_forever' || p.sku === 'remove_ads_forever' || (Array.isArray(p.products) && p.products.includes('remove_ads_forever'))));
-                                if (found) {
-                                  try { localStorage.setItem('verbvibe_ads_removed', 'true'); } catch (_) {}
-                                  if (window.VerbVibeAds && typeof window.VerbVibeAds.hideQuestsBanner === 'function') {
-                                    window.VerbVibeAds.hideQuestsBanner();
+                            onClick={() => {
+                              if (window.vvRestoreAllPurchases) {
+                                window.vvRestoreAllPurchases(({ adsRestored, ringsRestored }) => {
+                                  if (ringsRestored && ringsRestored.length > 0) {
+                                    setOwnedRings(prev => Array.from(new Set([...prev, ...ringsRestored])));
                                   }
-                                  sfx.playGoalChime();
-                                  setXp(prev => prev);
-                                  alert('Remove Ads Forever restored! All ads are permanently disabled.');
-                                } else {
-                                  alert('No previous "Remove Ads Forever" purchase found on this Google Play account.');
-                                }
-                              } catch (e) {
-                                alert('Restore Purchase: ' + ((e && e.message) ? e.message : String(e || '')));
+                                  if (adsRestored || (ringsRestored && ringsRestored.length > 0)) {
+                                    sfx.playGoalChime();
+                                    setXp(prev => prev);
+                                  }
+                                }, false);
                               }
                             }}
                             className="text-[10px] font-semibold text-cyan-300 underline"
@@ -9085,6 +9067,104 @@ const [playerName, setPlayerName] = useState(() => {
 </div>
 
 <script>
+  window.vvRestoreAllPurchases = async function(onRestoredCallback, silent) {
+    try {
+      const billing = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BillingPlugin;
+      if (!billing || typeof billing.queryPurchases !== 'function') {
+        if (!silent) alert('Open VerbVibe installed from Google Play Testing/Store to restore purchases.');
+        return { adsRestored: false, ringsRestored: [] };
+      }
+
+      let list = [];
+      for (const t of ['inapp', 'INAPP']) {
+        try {
+          const res = await billing.queryPurchases({ type: t });
+          const parsed = (res && typeof res.value === 'string') ? JSON.parse(res.value) : res;
+          const arr = Array.isArray(parsed)
+            ? parsed
+            : (parsed && Array.isArray(parsed.purchases) ? parsed.purchases : []);
+          if (arr.length) { list = arr; break; }
+        } catch (_) {}
+      }
+
+      const purchasedSkus = new Set();
+      list.forEach(p => {
+        if (!p) return;
+        if (p.productId) purchasedSkus.add(p.productId);
+        if (p.sku) purchasedSkus.add(p.sku);
+        if (p.product) purchasedSkus.add(p.product);
+        if (Array.isArray(p.products)) p.products.forEach(s => purchasedSkus.add(s));
+      });
+
+      let adsRestored = false;
+      if (purchasedSkus.has('remove_ads_forever')) {
+        try { localStorage.setItem('verbvibe_ads_removed', 'true'); } catch (_) {}
+        if (window.VerbVibeAds && typeof window.VerbVibeAds.hideQuestsBanner === 'function') {
+          window.VerbVibeAds.hideQuestsBanner();
+        }
+        adsRestored = true;
+      }
+
+      const ringSkuToId = {
+        'ring_crimson_blaze': 'crimson_blaze',
+        'ring_cyber_neon': 'cyber_neon',
+        'ring_golden_titan': 'golden_titan',
+        'ring_abyssal_void': 'abyssal_void',
+        'ring_imperial_sovereign': 'imperial_sovereign',
+        'ring_astral_zenith': 'astral_zenith'
+      };
+      // Also dynamically map any RING_CATALOG entry if available on window
+      if (Array.isArray(window.VV_RING_CATALOG_REF)) {
+        window.VV_RING_CATALOG_REF.forEach(r => {
+          if (r && r.iapOnly && r.productId && r.id) ringSkuToId[r.productId] = r.id;
+        });
+      }
+
+      const ringsRestored = [];
+      Object.keys(ringSkuToId).forEach(sku => {
+        if (purchasedSkus.has(sku)) {
+          ringsRestored.push(ringSkuToId[sku]);
+        }
+      });
+
+      if (ringsRestored.length > 0) {
+        // Persist restored rings into any existing ownedRings localStorage key
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && /ring/i.test(k) && !/equip/i.test(k)) {
+            try {
+              const cur = JSON.parse(localStorage.getItem(k));
+              if (Array.isArray(cur)) {
+                const merged = Array.from(new Set([...cur, ...ringsRestored]));
+                localStorage.setItem(k, JSON.stringify(merged));
+              }
+            } catch (_) {}
+          }
+        }
+      }
+
+      if (typeof onRestoredCallback === 'function') {
+        onRestoredCallback({ adsRestored, ringsRestored });
+      }
+
+      if (!silent) {
+        if (adsRestored || ringsRestored.length > 0) {
+          const parts = [];
+          if (adsRestored) parts.push('Remove Ads Forever');
+          if (ringsRestored.length > 0) parts.push(`${ringsRestored.length} VIP Ring(s)`);
+          alert('Restored: ' + parts.join(' & ') + '!');
+        } else {
+          alert('No previous non-consumable purchases (Remove Ads or VIP Rings) found on this Google Play account.');
+        }
+      }
+
+      return { adsRestored, ringsRestored };
+    } catch (e) {
+      if (!silent) alert('Restore Purchase: ' + ((e && e.message) ? e.message : String(e || '')));
+      return { adsRestored: false, ringsRestored: [] };
+    }
+  };
+
   window.vvTriggerIapRingPurchase = function(ring, onUnlocked) {
     const modal = document.getElementById('vvParentalGateModal');
     const label = document.getElementById('vvPgItemLabel');
