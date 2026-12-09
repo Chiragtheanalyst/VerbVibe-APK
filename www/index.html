@@ -2553,8 +2553,8 @@
 
     const VV_LEVEL_CONFIG = {
       1: { level: 1, name: 'Everyday Basics', shortLabel: 'LVL 1 • EVERYDAY', requiredPrev: 0, badgeColor: '#00E676' },
-      2: { level: 2, name: 'School & Sports', shortLabel: 'LVL 2 • SCHOOL & SPORTS', requiredPrev: 10, badgeColor: '#00E5FF' },
-      3: { level: 3, name: 'Advanced & STEM', shortLabel: 'LVL 3 • ADVANCED', requiredPrev: 10, badgeColor: '#FFB300' }
+      2: { level: 2, name: 'School & Sports', shortLabel: 'LVL 2 • SCHOOL & SPORTS', requiredPrev: 15, badgeColor: '#00E5FF' },
+      3: { level: 3, name: 'Advanced & STEM', shortLabel: 'LVL 3 • ADVANCED', requiredPrev: 15, badgeColor: '#FFB300' }
     };
 
     function vvGetVerbLevel(verbId) {
@@ -2884,14 +2884,29 @@
             }}
             className={className}
           />
-          {isActive && !VV_BUNDLED_VERB_IDS.has(id) && (
-            <div className="absolute top-3 right-3 z-20 px-2 py-0.5 rounded-full bg-black/55 border border-white/10 text-[9px] font-semibold text-slate-200 pointer-events-none">
-              {isOfflineReady ? 'Saved offline' : 'Cloud'}
-            </div>
-          )}
+
         </React.Fragment>
       );
     };
+
+    function vvGetAdUnlockedVerbSet() {
+      try {
+        const arr = JSON.parse(localStorage.getItem('verbvibe_ad_unlocked_verbs') || '[]');
+        return new Set(Array.isArray(arr) ? arr.map(x => String(x).toLowerCase().trim()) : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function vvSaveAdUnlockedVerb(verbId) {
+      const id = String(verbId || '').toLowerCase().trim();
+      if (!id) return;
+      try {
+        const set = vvGetAdUnlockedVerbSet();
+        set.add(id);
+        localStorage.setItem('verbvibe_ad_unlocked_verbs', JSON.stringify(Array.from(set)));
+      } catch (e) {}
+    }
 
     function vvGetLevelProgressStats() {
       const unlockedSet = vvGetUnlockedVerbSet();
@@ -3598,12 +3613,50 @@
         };
       }, []);
 
-      const unlockLevelNow = (lvl) => {
-        try {
-          const prev = parseInt(localStorage.getItem('verbvibe_manual_unlocked_level') || '1', 10) || 1;
-          localStorage.setItem('verbvibe_manual_unlocked_level', String(Math.max(prev, lvl)));
-        } catch (e) {}
-        setLevelStats(vvGetLevelProgressStats());
+      const [adUnlockedVerbs, setAdUnlockedVerbs] = useState(() => vvGetAdUnlockedVerbSet());
+      const [unlockingVerbState, setUnlockingVerbState] = useState({ id: '', step: 0, error: '' });
+
+      const unlockSingleVerbWithTwoAds = async (verbId) => {
+        const id = String(verbId || '').toLowerCase().trim();
+        if (!id || unlockingVerbState.step > 0) return;
+
+        setUnlockingVerbState({ id, step: 1, error: '' });
+
+        const watchOneRewardedAd = () => new Promise((resolve) => {
+          let rewarded = false;
+          if (!window.VerbVibeAds || typeof window.VerbVibeAds.watchDoubleXp !== 'function') {
+            resolve(true);
+            return;
+          }
+          window.VerbVibeAds.watchDoubleXp(() => {
+            rewarded = true;
+          }).then((res) => {
+            resolve(Boolean(rewarded || res));
+          }).catch(() => resolve(false));
+        });
+
+        // Watch Rewarded Ad #1
+        const ad1Ok = await watchOneRewardedAd();
+        if (!ad1Ok) {
+          setUnlockingVerbState({ id, step: 0, error: 'Ad 1 not completed. Please try again.' });
+          return;
+        }
+
+        // Brief pause before launching Rewarded Ad #2 back-to-back
+        setUnlockingVerbState({ id, step: 2, error: '' });
+        await new Promise(r => setTimeout(r, 450));
+
+        // Watch Rewarded Ad #2
+        const ad2Ok = await watchOneRewardedAd();
+        if (!ad2Ok) {
+          setUnlockingVerbState({ id, step: 0, error: 'Ad 2 not completed. Watch both ads to unlock this word.' });
+          return;
+        }
+
+        // Unlock ONLY this specific verb permanently
+        vvSaveAdUnlockedVerb(id);
+        setAdUnlockedVerbs(vvGetAdUnlockedVerbSet());
+        setUnlockingVerbState({ id: '', step: 0, error: '' });
         if (typeof sfx !== 'undefined' && sfx.playGoalChime) sfx.playGoalChime();
       };
       const activeHomeLang = homeLang || 'hi';
@@ -4095,7 +4148,8 @@
             const isBookmarked = !!savedVerbIds[verbItem.id];
             const vLevel = verbItem.curriculumLevel || vvGetVerbLevel(verbItem.id);
             const lvlMeta = VV_LEVEL_CONFIG[vLevel] || VV_LEVEL_CONFIG[1];
-            const isReelLevelLocked = (vLevel === 2 && !levelStats.level2Unlocked) || (vLevel === 3 && !levelStats.level3Unlocked);
+            const isVerbAdUnlocked = adUnlockedVerbs.has(String(verbItem.id || '').toLowerCase().trim());
+            const isReelLevelLocked = !isVerbAdUnlocked && ((vLevel === 2 && !levelStats.level2Unlocked) || (vLevel === 3 && !levelStats.level3Unlocked));
 
             return (
               <div
@@ -4129,7 +4183,7 @@
                       Complete Level {vLevel - 1} First!
                     </h3>
                     <p className="text-xs text-slate-300 max-w-[260px] leading-relaxed mb-4">
-                      Practice <strong className="text-white">{vLevel === 2 ? `${levelStats.lvl1Count}/10` : `${levelStats.lvl2Count}/10`}</strong> Level {vLevel - 1} verbs (tap Sentence or Know It!) to unlock <strong className="text-white">{lvlMeta.name}</strong>.
+                      Practice <strong className="text-white">{vLevel === 2 ? `${levelStats.lvl1Count}/15` : `${levelStats.lvl2Count}/15`}</strong> Level {vLevel - 1} verbs (tap Sentence or Know It!) to unlock all of <strong className="text-white">{lvlMeta.name}</strong>.
                     </p>
                     <div className="flex flex-col gap-2 w-full max-w-[230px]">
                       <button
@@ -4146,11 +4200,19 @@
                       </button>
                       <button
                         type="button"
-                        onClick={() => unlockLevelNow(vLevel)}
-                        className="w-full py-2 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 border border-white/15 text-[11px] font-bold active:scale-95 transition-transform"
+                        disabled={unlockingVerbState.step > 0}
+                        onClick={() => unlockSingleVerbWithTwoAds(verbItem.id)}
+                        className="w-full py-2.5 px-3 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 disabled:opacity-60 text-amber-200 border border-amber-400/35 text-[11px] font-bold active:scale-95 transition-transform"
                       >
-                        Unlock Level {vLevel} Now
+                        {unlockingVerbState.id === String(verbItem.id || '').toLowerCase().trim() && unlockingVerbState.step > 0
+                          ? `Watching Ad ${unlockingVerbState.step} of 2...`
+                          : 'Watch ad to unlock this word'}
                       </button>
+                      {unlockingVerbState.id === String(verbItem.id || '').toLowerCase().trim() && unlockingVerbState.error && (
+                        <p className="text-[10px] text-rose-300 font-semibold mt-0.5">
+                          {unlockingVerbState.error}
+                        </p>
+                      )}
                     </div>
                   </div>
                 )}
