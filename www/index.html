@@ -2350,13 +2350,13 @@
     category: 'Science',
     definition: 'To look closely at every small part of something to understand it.',
     isIrregular: false,
-    forms: { base: 'analyse', past: 'ANALYSED', continuous: 'ANALYSING', participle: 'ANALYSED' },
+    forms: { base: 'analyse', past: 'analysed', continuous: 'analysing', participle: 'analysed' },
     sentences: {
-      base: 'We ANALYSE the tiny water drops under a microscope.',
-      past: 'We ANALYSED the tiny water drops under a microscope.',
-      continuous: 'We are ANALYSING the tiny water drops under a microscope.'
+      base: 'We analyse the tiny water drops under a microscope.',
+      past: 'We analysed the tiny water drops under a microscope.',
+      continuous: 'We are analysing the tiny water drops under a microscope.'
     },
-    highlightWords: { base: 'ANALYSES', past: 'ANALYSED', continuous: 'ANALYSING' },
+    highlightWords: { base: 'analyses', past: 'analysed', continuous: 'analysing' },
     accentColor: '#FF1744',
     tag: 'Science'
   },
@@ -2656,16 +2656,16 @@
       const id = String(verbId || '').toLowerCase().trim();
       if (!id) return fallbackUrl || '';
       if (VV_BUNDLED_VERB_IDS.has(id)) {
-        return `./assets/videos/${id}.mp4`;
+        return `./assets/videos/${id === "analyse" ? "analyze" : id}.mp4`;
       }
-      return vvResolvedUrlMemory[id] || `${VV_R2_VIDEO_BASE}/${id}.mp4`;
+      return vvResolvedUrlMemory[id] || `${VV_R2_VIDEO_BASE}/${id === "analyse" ? "analyze" : id}.mp4`;
     }
 
     async function vvResolveCachedVideoUrl(verbId) {
       const id = String(verbId || '').toLowerCase().trim();
       if (!id) return '';
       if (VV_BUNDLED_VERB_IDS.has(id)) {
-        return `./assets/videos/${id}.mp4`;
+        return `./assets/videos/${id === "analyse" ? "analyze" : id}.mp4`;
       }
       if (vvResolvedUrlMemory[id]) {
         return vvResolvedUrlMemory[id];
@@ -2674,13 +2674,13 @@
         return vvInFlightDownloads[id];
       }
 
-      const remoteUrl = `${VV_R2_VIDEO_BASE}/${id}.mp4`;
+      const remoteUrl = `${VV_R2_VIDEO_BASE}/${id === "analyse" ? "analyze" : id}.mp4`;
 
       vvInFlightDownloads[id] = (async () => {
         const cap = window.Capacitor;
         const fs = cap && cap.Plugins && cap.Plugins.Filesystem;
         const canUseCapFs = !!(fs && typeof cap.convertFileSrc === 'function');
-        const filePath = `verbvibe_reels/${id}.mp4`;
+        const filePath = `verbvibe_reels/${id === "analyse" ? "analyze" : id}.mp4`;
 
         // 1. Check Native Android Disk (Capacitor Filesystem DATA directory)
         if (canUseCapFs) {
@@ -2878,7 +2878,7 @@
               if (!target.dataset.retried && navigator.onLine !== false) {
                 target.dataset.retried = '1';
                 target.removeAttribute('crossorigin');
-                target.src = `${VV_R2_VIDEO_BASE}/${id}.mp4`;
+                target.src = `${VV_R2_VIDEO_BASE}/${id === "analyse" ? "analyze" : id}.mp4`;
                 target.load();
                 if (isActive) target.play().catch(() => {});
               }
@@ -4190,10 +4190,23 @@
                     <div className="flex flex-col gap-2 w-full max-w-[230px]">
                       <button
                         type="button"
-                        onClick={() => {
-                          const targetIdx = vLevel === 2 ? 0 : VV_LEVEL_1_IDS.length;
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          const prevLevel = vLevel - 1;
+                          let targetIdx = Array.isArray(verbs)
+                            ? verbs.findIndex(v => (typeof getVerbLevel === 'function' ? getVerbLevel(v.id) : 1) === prevLevel)
+                            : -1;
+                          if (targetIdx < 0) {
+                            targetIdx = prevLevel === 1 ? 0 : (Array.isArray(VV_LEVEL_1_IDS) ? VV_LEVEL_1_IDS.length : 0);
+                          }
+                          if (typeof setActiveReelIdx === 'function') setActiveReelIdx(targetIdx);
                           if (containerRef.current) {
-                            containerRef.current.scrollTo({ top: targetIdx * containerRef.current.clientHeight, behavior: 'smooth' });
+                            const cards = containerRef.current.children;
+                            if (cards && cards[targetIdx]) {
+                              cards[targetIdx].scrollIntoView({ behavior: 'auto', block: 'start' });
+                            } else {
+                              containerRef.current.scrollTo({ top: targetIdx * containerRef.current.clientHeight, behavior: 'auto' });
+                            }
                           }
                         }}
                         className="w-full py-2.5 rounded-xl bg-cyan-400 text-slate-950 text-xs font-black shadow-md active:scale-95 transition-transform"
