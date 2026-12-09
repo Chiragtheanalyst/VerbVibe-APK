@@ -7659,11 +7659,18 @@ const [playerName, setPlayerName] = useState(() => {
                             type="button"
                             onClick={() => {
                               sfx.playBlip(640);
-                              if (window.vvTriggerIapRemoveAds) {
-                                window.vvTriggerIapRemoveAds(() => {
-                                  sfx.playGoalChime();
-                                  setXp(prev => prev);
-                                });
+                              if (window.vvTriggerIapRingPurchase) {
+                                window.vvTriggerIapRingPurchase(
+                                  { id: 'remove_ads_forever', productId: 'remove_ads_forever', name: 'Remove Ads Forever', tier: 'One-Time App-Wide', priceInr: 199 },
+                                  () => {
+                                    try { localStorage.setItem('verbvibe_ads_removed', 'true'); } catch (_) {}
+                                    if (window.VerbVibeAds && typeof window.VerbVibeAds.hideQuestsBanner === 'function') {
+                                      window.VerbVibeAds.hideQuestsBanner();
+                                    }
+                                    sfx.playGoalChime();
+                                    setXp(prev => prev);
+                                  }
+                                );
                               }
                             }}
                             style={{ backgroundColor: '#FACC15', color: '#000000', boxShadow: 'none' }}
@@ -7869,9 +7876,36 @@ const [playerName, setPlayerName] = useState(() => {
                         {localStorage.getItem('verbvibe_ads_removed') !== 'true' && (
                           <button
                             type="button"
-                            onClick={() => {
-                              if (window.vvRestoreRemoveAds) {
-                                window.vvRestoreRemoveAds(() => setXp(prev => prev));
+                            onClick={async () => {
+                              try {
+                                const billing = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BillingPlugin;
+                                if (!billing || typeof billing.queryPurchases !== 'function') {
+                                  alert('Open VerbVibe installed from Google Play Testing/Store to restore purchases.');
+                                  return;
+                                }
+                                let list = [];
+                                for (const t of ['inapp', 'INAPP']) {
+                                  try {
+                                    const res = await billing.queryPurchases({ type: t });
+                                    const parsed = (res && typeof res.value === 'string') ? JSON.parse(res.value) : res;
+                                    const arr = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.purchases) ? parsed.purchases : []);
+                                    if (arr.length) { list = arr; break; }
+                                  } catch (_) {}
+                                }
+                                const found = list.some(p => p && (p.productId === 'remove_ads_forever' || p.sku === 'remove_ads_forever' || (Array.isArray(p.products) && p.products.includes('remove_ads_forever'))));
+                                if (found) {
+                                  try { localStorage.setItem('verbvibe_ads_removed', 'true'); } catch (_) {}
+                                  if (window.VerbVibeAds && typeof window.VerbVibeAds.hideQuestsBanner === 'function') {
+                                    window.VerbVibeAds.hideQuestsBanner();
+                                  }
+                                  sfx.playGoalChime();
+                                  setXp(prev => prev);
+                                  alert('Remove Ads Forever restored! All ads are permanently disabled.');
+                                } else {
+                                  alert('No previous "Remove Ads Forever" purchase found on this Google Play account.');
+                                }
+                              } catch (e) {
+                                alert('Restore Purchase: ' + ((e && e.message) ? e.message : String(e || '')));
                               }
                             }}
                             className="text-[10px] font-semibold text-cyan-300 underline"
@@ -7895,11 +7929,18 @@ const [playerName, setPlayerName] = useState(() => {
                         type="button"
                         onClick={() => {
                           sfx.playBlip(640);
-                          if (window.vvTriggerIapRemoveAds) {
-                            window.vvTriggerIapRemoveAds(() => {
-                              sfx.playGoalChime();
-                              setXp(prev => prev);
-                            });
+                          if (window.vvTriggerIapRingPurchase) {
+                            window.vvTriggerIapRingPurchase(
+                              { id: 'remove_ads_forever', productId: 'remove_ads_forever', name: 'Remove Ads Forever', tier: 'One-Time App-Wide', priceInr: 199 },
+                              () => {
+                                try { localStorage.setItem('verbvibe_ads_removed', 'true'); } catch (_) {}
+                                if (window.VerbVibeAds && typeof window.VerbVibeAds.hideQuestsBanner === 'function') {
+                                  window.VerbVibeAds.hideQuestsBanner();
+                                }
+                                sfx.playGoalChime();
+                                setXp(prev => prev);
+                              }
+                            );
                           }
                         }}
                         style={{ backgroundColor: '#FACC15', color: '#000000', boxShadow: 'none' }}
