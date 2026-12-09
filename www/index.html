@@ -4554,29 +4554,90 @@
       const playTodayCount = trackedIds.filter(id => (vaultProgress[id]?.nextReview || 0) <= nowTs).length;
       const savedCount = Object.keys(savedVerbIds || {}).filter(k => !!savedVerbIds[k]).length;
 
-      const toggleMastered = (verbId) => {
+      const [knowItQuiz, setKnowItQuiz] = useState(null);
+      const [knowItWrongPicks, setKnowItWrongPicks] = useState([]);
+
+      React.useEffect(() => {
+        window.__vvDismissKnowItQuiz = knowItQuiz ? () => { setKnowItQuiz(null); setKnowItWrongPicks([]); } : null;
+        return () => { window.__vvDismissKnowItQuiz = null; };
+      }, [knowItQuiz]);
+
+      const awardMasteredVerb = (verbId) => {
         if (!setVaultProgress) return;
         const now = Date.now();
+        sfx.playGoalChime();
+        setVaultProgress(prev => ({
+          ...prev,
+          [verbId]: { status: 'mastered', nextReview: now + 3 * 24 * 60 * 60 * 1000 }
+        }));
+        let claimedKnowIt = {};
+        try { claimedKnowIt = JSON.parse(localStorage.getItem('verbvibe_knowit_xp_claimed') || '{}'); } catch(e) {}
+        if (!claimedKnowIt[verbId]) {
+          claimedKnowIt[verbId] = true;
+          try {
+            localStorage.setItem('verbvibe_knowit_xp_claimed', JSON.stringify(claimedKnowIt));
+            const cr = JSON.parse(localStorage.getItem('verbvibe_knowit_xp_credited') || '{}');
+            cr[verbId] = true;
+            localStorage.setItem('verbvibe_knowit_xp_credited', JSON.stringify(cr));
+          } catch(e) {}
+          if (setXp) setXp(prev => prev + 10);
+        }
+        setTimeout(() => {
+          if (window.VerbVibeAds && typeof window.VerbVibeAds.showQuizInterstitial === 'function') {
+            window.VerbVibeAds.showQuizInterstitial();
+          }
+        }, 350);
+      };
+
+      const openKnowItQuestion = (verbId) => {
+        const target = (verbs || []).find(v => v.id === verbId);
+        if (!target) { awardMasteredVerb(verbId); return; }
+        const pool = (verbs || []).filter(v => v.id !== verbId && (v.meaning || v.definition));
+        const shuffled = [...pool].sort(() => Math.random() - 0.5);
+        const useSentenceMode = Math.random() < 0.5 && target.sentences && target.sentences.past;
+
+        if (useSentenceMode) {
+          const pastForm = target.forms?.past || target.verb.toLowerCase();
+          const escaped = pastForm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const blanked = target.sentences.past.replace(new RegExp('\\b' + escaped + '\\b', 'i'), '_____');
+          if (blanked !== target.sentences.past) {
+            const distractors = shuffled.slice(0, 3).map(v => v.forms?.past || v.verb.toLowerCase());
+            const options = [pastForm, ...distractors].sort(() => Math.random() - 0.5);
+            setKnowItWrongPicks([]);
+            setKnowItQuiz({
+              verbId,
+              verbLabel: target.verb,
+              promptLabel: 'Complete the sentence with the right verb form:',
+              questionText: blanked,
+              options,
+              correctAnswer: pastForm,
+              solved: false
+            });
+            return;
+          }
+        }
+
+        const correctMeaning = target.meaning || target.definition;
+        const distractors = shuffled.slice(0, 3).map(v => v.meaning || v.definition);
+        const options = [correctMeaning, ...distractors].sort(() => Math.random() - 0.5);
+        setKnowItWrongPicks([]);
+        setKnowItQuiz({
+          verbId,
+          verbLabel: target.verb,
+          promptLabel: `What does "${target.verb}" mean?`,
+          questionText: null,
+          options,
+          correctAnswer: correctMeaning,
+          solved: false
+        });
+      };
+
+      const toggleMastered = (verbId) => {
+        if (!setVaultProgress) return;
         const isCurrentlyMastered = vaultProgress[verbId]?.status === 'mastered';
         if (!isCurrentlyMastered) {
-          sfx.playGoalChime();
-          setVaultProgress(prev => ({
-            ...prev,
-            [verbId]: { status: 'mastered', nextReview: now + 3 * 24 * 60 * 60 * 1000 }
-          }));
-          let claimedKnowIt = {};
-          try { claimedKnowIt = JSON.parse(localStorage.getItem('verbvibe_knowit_xp_claimed') || '{}'); } catch(e) {}
-          if (!claimedKnowIt[verbId]) {
-            claimedKnowIt[verbId] = true;
-            try { localStorage.setItem('verbvibe_knowit_xp_claimed', JSON.stringify(claimedKnowIt)); const cr = JSON.parse(localStorage.getItem('verbvibe_knowit_xp_credited') || '{}'); cr[verbId] = true; localStorage.setItem('verbvibe_knowit_xp_credited', JSON.stringify(cr)); } catch(e) {}
-            if (setXp) setXp(prev => prev + 10);
-          }
-          // Show 1 interstitial ad when learner taps "Know It!" in the Deck tab
-          setTimeout(() => {
-            if (window.VerbVibeAds && typeof window.VerbVibeAds.showQuizInterstitial === 'function') {
-              window.VerbVibeAds.showQuizInterstitial();
-            }
-          }, 350);
+          sfx.playBlip(620);
+          openKnowItQuestion(verbId);
         } else {
           sfx.playBlip(540);
           setVaultProgress(prev => {
@@ -5098,6 +5159,81 @@
             </div>
             )}
           </div>
+
+          {/* 1-Question Quick Mastery Check Modal before awarding Know It! badge */}
+          {knowItQuiz && (
+            <div
+              className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+              onClick={() => { setKnowItQuiz(null); setKnowItWrongPicks([]); }}
+            >
+              <div
+                className="w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-700/90 p-5 shadow-2xl"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                    Quick Check • {knowItQuiz.verbLabel}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => { setKnowItQuiz(null); setKnowItWrongPicks([]); }}
+                    className="w-7 h-7 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center text-xs font-bold"
+                  >
+                    ✕
+                  </button>
+                </div>
+                <p className="text-sm font-bold text-white leading-snug mb-2">{knowItQuiz.promptLabel}</p>
+                {knowItQuiz.questionText && (
+                  <p className="text-xs text-cyan-200 bg-slate-950/80 border border-cyan-500/25 rounded-xl px-3 py-2.5 mb-3 leading-relaxed">
+                    {knowItQuiz.questionText}
+                  </p>
+                )}
+                <div className="space-y-2 mt-3">
+                  {knowItQuiz.options.map((opt, idx) => {
+                    const isWrongPicked = knowItWrongPicks.includes(opt);
+                    const isSolved = knowItQuiz.solved === true;
+                    const isRight = opt === knowItQuiz.correctAnswer;
+                    let btnStyle = 'bg-slate-800/90 border-slate-700 text-slate-100 hover:border-cyan-400/60';
+                    if (isSolved && isRight) {
+                      btnStyle = 'bg-emerald-500/20 border-emerald-400 text-emerald-200 font-bold';
+                    } else if (isWrongPicked) {
+                      btnStyle = 'bg-rose-500/20 border-rose-400 text-rose-300 opacity-75 cursor-not-allowed';
+                    }
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        disabled={isSolved || isWrongPicked}
+                        onClick={() => {
+                          if (isSolved || isWrongPicked) return;
+                          if (opt === knowItQuiz.correctAnswer) {
+                            const targetId = knowItQuiz.verbId;
+                            setKnowItQuiz(prev => prev ? { ...prev, solved: true } : null);
+                            setTimeout(() => {
+                              setKnowItQuiz(null);
+                              setKnowItWrongPicks([]);
+                              awardMasteredVerb(targetId);
+                            }, 450);
+                          } else {
+                            sfx.playBlip(260);
+                            setKnowItWrongPicks(prev => [...prev, opt]);
+                          }
+                        }}
+                        className={`w-full text-left text-xs px-3.5 py-2.5 rounded-xl border transition-all leading-snug ${btnStyle}`}
+                      >
+                        {opt}
+                      </button>
+                    );
+                  })}
+                </div>
+                {knowItWrongPicks.length > 0 && !knowItQuiz.solved && (
+                  <p className="text-[11px] text-rose-300 mt-3 font-medium">
+                    Not quite — eliminate the red choice and pick the right answer!
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       );
     };
@@ -9420,4 +9556,3 @@ const [playerName, setPlayerName] = useState(() => {
 </script>
 </body>
 </html>
-
