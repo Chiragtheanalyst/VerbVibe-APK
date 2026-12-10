@@ -5269,52 +5269,6 @@
               </div>
             </div>
           )}
-                <div className="space-y-2 mt-3">
-                  {knowItQuiz.options.map((opt, idx) => {
-                    const isWrongPicked = knowItWrongPicks.includes(opt);
-                    const isSolved = knowItQuiz.solved === true;
-                    const isRight = opt === knowItQuiz.correctAnswer;
-                    let btnStyle = 'bg-slate-800/90 border-slate-700 text-slate-100 hover:border-cyan-400/60';
-                    if (isSolved && isRight) {
-                      btnStyle = 'bg-emerald-500/20 border-emerald-400 text-emerald-200 font-bold';
-                    } else if (isWrongPicked) {
-                      btnStyle = 'bg-rose-500/20 border-rose-400 text-rose-300 opacity-75 cursor-not-allowed';
-                    }
-                    return (
-                      <button
-                        key={idx}
-                        type="button"
-                        disabled={isSolved || isWrongPicked}
-                        onClick={() => {
-                          if (isSolved || isWrongPicked) return;
-                          if (opt === knowItQuiz.correctAnswer) {
-                            const targetId = knowItQuiz.verbId;
-                            setKnowItQuiz(prev => prev ? { ...prev, solved: true } : null);
-                            setTimeout(() => {
-                              setKnowItQuiz(null);
-                              setKnowItWrongPicks([]);
-                              awardMasteredVerb(targetId);
-                            }, 450);
-                          } else {
-                            sfx.playBlip(260);
-                            setKnowItWrongPicks(prev => [...prev, opt]);
-                          }
-                        }}
-                        className={`w-full text-left text-xs px-3.5 py-2.5 rounded-xl border transition-all leading-snug ${btnStyle}`}
-                      >
-                        {opt}
-                      </button>
-                    );
-                  })}
-                </div>
-                {knowItWrongPicks.length > 0 && !knowItQuiz.solved && (
-                  <p className="text-[11px] text-rose-300 mt-3 font-medium">
-                    Not quite — eliminate the red choice and pick the right answer!
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
         </div>
       );
     };
