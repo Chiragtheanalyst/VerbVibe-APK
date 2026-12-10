@@ -4569,6 +4569,7 @@
 
       const [knowItQuiz, setKnowItQuiz] = useState(null);
       const [knowItWrongPicks, setKnowItWrongPicks] = useState([]);
+      const [lockedHintVerbId, setLockedHintVerbId] = useState(null);
 
       React.useEffect(() => {
         window.__vvDismissKnowItQuiz = knowItQuiz ? () => { setKnowItQuiz(null); setKnowItWrongPicks([]); } : null;
@@ -5053,7 +5054,14 @@
                   <div
                     key={verb.id}
                     onClick={() => {
-                      if (!isUnlocked) return;
+                      if (!isUnlocked) {
+                        sfx.playBlip(300);
+                        setLockedHintVerbId(verb.id);
+                        setTimeout(() => {
+                          setLockedHintVerbId(prev => (prev === verb.id ? null : prev));
+                        }, 2200);
+                        return;
+                      }
                       const idx = verbs.findIndex(v => v.id === verb.id);
                       if (idx !== -1 && onHeroReviewInReel) {
                         sfx.playWhoosh();
@@ -5063,18 +5071,23 @@
                     className={`relative p-3.5 rounded-2xl glass-card border transition-all shadow-md overflow-hidden ${
                       isUnlocked
                         ? 'border-white/10 hover:border-arcade-cyan/40 cursor-pointer group active:scale-[0.99]'
-                        : 'border-white/5 cursor-default select-none'
+                        : 'border-white/5 cursor-pointer select-none active:scale-[0.99]'
                     }`}
-                    title={isUnlocked ? 'Tap to watch reel' : 'Locked'}
+                    title={isUnlocked ? 'Tap to watch reel' : 'Tap Sentence on the Reel'}
                   >
                     {!isUnlocked && (
-                      <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/35 backdrop-blur-[2px]">
-                        <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-black/80 border border-white/15 shadow-sm" aria-label="Locked">
+                      <div className="absolute inset-0 z-20 flex items-center justify-center gap-2 px-3 bg-black/35 backdrop-blur-[2px]">
+                        <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-black/80 border border-white/15 shadow-sm flex-shrink-0" aria-label="Locked">
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                             <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                             <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                           </svg>
                         </span>
+                        {lockedHintVerbId === verb.id && (
+                          <span className="px-2.5 py-1 rounded-full bg-slate-900/95 border border-cyan-400/40 text-cyan-200 text-[11px] font-bold shadow-lg">
+                            Tap Sentence on the Reel
+                          </span>
+                        )}
                       </div>
                     )}
                     <div className={`flex items-center justify-between gap-2 ${!isUnlocked ? 'blur-[5px] opacity-45 pointer-events-none' : ''}`}>
@@ -5177,7 +5190,7 @@
           {knowItQuiz && (
             <div
               className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
-              onClick={() => { setKnowItQuiz(null); setKnowItWrongPicks([]); }}
+              onClick={() => { if (!knowItQuiz.failed && !knowItQuiz.solved) { setKnowItQuiz(null); setKnowItWrongPicks([]); } }}
             >
               <div
                 className="w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-700/90 p-5 shadow-2xl"
@@ -5201,6 +5214,61 @@
                     {knowItQuiz.questionText}
                   </p>
                 )}
+                <div className="space-y-2 mt-3">
+                  {knowItQuiz.options.map((opt, idx) => {
+                    const isWrongPicked = knowItWrongPicks.includes(opt);
+                    const isSolved = knowItQuiz.solved === true;
+                    const isFailed = knowItQuiz.failed === true;
+                    const isLocked = isSolved || isFailed;
+                    const isRight = opt === knowItQuiz.correctAnswer;
+                    let btnStyle = 'bg-slate-800/90 border-slate-700 text-slate-100 hover:border-cyan-400/60';
+                    if (isSolved && isRight) {
+                      btnStyle = 'bg-emerald-500/20 border-emerald-400 text-emerald-200 font-bold';
+                    } else if (isWrongPicked) {
+                      btnStyle = 'bg-rose-500/20 border-rose-400 text-rose-300 font-bold';
+                    } else if (isFailed) {
+                      btnStyle = 'bg-slate-800/50 border-slate-800 text-slate-500 opacity-60 cursor-not-allowed';
+                    }
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        disabled={isLocked}
+                        onClick={() => {
+                          if (isLocked) return;
+                          if (opt === knowItQuiz.correctAnswer) {
+                            const targetId = knowItQuiz.verbId;
+                            setKnowItQuiz(prev => prev ? { ...prev, solved: true } : null);
+                            setTimeout(() => {
+                              setKnowItQuiz(null);
+                              setKnowItWrongPicks([]);
+                              awardMasteredVerb(targetId);
+                            }, 450);
+                          } else {
+                            sfx.playBlip(260);
+                            setKnowItWrongPicks([opt]);
+                            setKnowItQuiz(prev => prev ? { ...prev, failed: true } : null);
+                            setTimeout(() => {
+                              setKnowItQuiz(null);
+                              setKnowItWrongPicks([]);
+                            }, 900);
+                          }
+                        }}
+                        className={`w-full text-left text-xs px-3.5 py-2.5 rounded-xl border transition-all leading-snug ${btnStyle}`}
+                      >
+                        {opt}
+                      </button>
+                    );
+                  })}
+                </div>
+                {knowItQuiz.failed && (
+                  <p className="text-xs text-amber-300 mt-3 font-bold text-center">
+                    Nice try! Review the verb and try again.
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
                 <div className="space-y-2 mt-3">
                   {knowItQuiz.options.map((opt, idx) => {
                     const isWrongPicked = knowItWrongPicks.includes(opt);
