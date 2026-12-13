@@ -2585,7 +2585,7 @@
     // Layer 2: Browser Cache API ('verbvibe-reels-v1')
     // Layer 3: IndexedDB ('VerbVibeOfflineVideosDB')
     // ========================================================
-    const VV_R2_VIDEO_BASE = 'https://pub-769a653e0b664fcea441559d370cccb2.r2.dev/r2_upload_67';
+    const VV_R2_VIDEO_BASE = 'https://verbvibe-reels.verbvibe1.workers.dev/r2_upload_67';
     const VV_VIDEO_CACHE_NAME = 'verbvibe-reels-v1';
     const VV_BUNDLED_VERB_IDS = new Set([
       'eat', 'run', 'walk', 'jump', 'kick', 'play', 'sleep', 'wash', 'cook', 'read',
@@ -3692,6 +3692,7 @@
           accelerate: 'ac-CEL-er-ate',
           achieve: 'a-CHIEVE',
           ANALYSE: 'AN-a-lyse',
+            analyse: 'AN-a-lyse',
           arrange: 'ar-RANGE',
           assemble: 'as-SEM-ble',
           balance: 'BAL-ance',
@@ -3734,6 +3735,7 @@
           listen: 'LIS-ten',
           look: 'LOOK',
           manoeuvre: 'ma-NEU-ver',
+            maneuver: 'ma-NEU-ver',
           measure: 'MEAS-ure',
           mix: 'MIX',
           navigate: 'NAV-i-gate',
@@ -6785,6 +6787,8 @@
         bn: ['\u0989\u09A6\u09CD\u09A7\u09BE\u09B0 \u0995\u09B0\u09BE', '\u09AC\u09BF\u09AA\u099C\u09CD\u099C\u09A8\u0995 \u09AA\u09B0\u09BF\u09B8\u09CD\u09A5\u09BF\u09A4\u09BF \u09A5\u09C7\u0995\u09C7 \u0995\u09BE\u0989\u0995\u09C7 \u09A8\u09BF\u09B0\u09BE\u09AA\u09A6\u09C7 \u09AC\u09BE\u0981\u099A\u09BE\u09A8\u09CB\u0964']
       }
     };
+    VV_HOME_TRANSLATIONS.maneuver = VV_HOME_TRANSLATIONS.manoeuvre;
+    VV_HOME_TRANSLATIONS.analyse = VV_HOME_TRANSLATIONS.ANALYSE;
     window.VV_HOME_TRANSLATIONS = VV_HOME_TRANSLATIONS;
 
     const App = () => {
@@ -7852,12 +7856,22 @@ const [playerName, setPlayerName] = useState(() => {
 
             {/* ALWAYS-MOUNTED HIDDEN DP FILE INPUT (Works from Trophies Tab & Ring Armory) */}
             <input
-              ref={dpInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleDpUpload}
-              style={{ display: 'none' }}
-            />
+                ref={dpInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleDpUpload}
+                tabIndex={-1}
+                aria-hidden="true"
+                style={{
+                  position: 'fixed',
+                  top: '-100px',
+                  left: '-100px',
+                  width: '1px',
+                  height: '1px',
+                  opacity: 0,
+                  pointerEvents: 'none'
+                }}
+              />
 
             {/* DEDICATED RING ARMORY MODAL (Opens only when tapping DP) */}
             {isArmoryOpen && (
@@ -8685,6 +8699,7 @@ const [playerName, setPlayerName] = useState(() => {
     accelerate: ['accelerates', 'accelerated', 'accelerated', 'accelerating'],
     achieve: ['achieves', 'achieved', 'achieved', 'achieving'],
     ANALYSE: ['ANALYSES', 'ANALYSED', 'ANALYSED', 'ANALYSING'],
+      analyse: ['ANALYSES', 'ANALYSED', 'ANALYSED', 'ANALYSING'],
     arrange: ['arranges', 'arranged', 'arranged', 'arranging'],
     assemble: ['assembles', 'assembled', 'assembled', 'assembling'],
     balance: ['balances', 'balanced', 'balanced', 'balancing'],
@@ -8727,6 +8742,7 @@ const [playerName, setPlayerName] = useState(() => {
     listen: ['listens', 'listened', 'listened', 'listening'],
     look: ['looks', 'looked', 'looked', 'looking'],
     manoeuvre: ['manoeuvres', 'manoeuvred', 'manoeuvred', 'manoeuvring'],
+      maneuver: ['manoeuvres', 'manoeuvred', 'manoeuvred', 'manoeuvring'],
     measure: ['measures', 'measured', 'measured', 'measuring'],
     mix: ['mixes', 'mixed', 'mixed', 'mixing'],
     navigate: ['navigates', 'navigated', 'navigated', 'navigating'],
