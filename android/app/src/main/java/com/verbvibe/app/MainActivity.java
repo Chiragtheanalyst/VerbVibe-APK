@@ -6,8 +6,8 @@ package com.verbvibe.app;
 import android.Manifest;
 import android.content.pm.PackageManager;
 import android.webkit.PermissionRequest;
-import android.webkit.WebChromeClient;
 import android.webkit.WebView;
+import com.getcapacitor.BridgeWebChromeClient;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import android.content.Context;
@@ -213,6 +213,12 @@ public class MainActivity extends BridgeActivity {
         initTtsEngine("com.google.android.tts");
 
         if (this.bridge != null && this.bridge.getWebView() != null) {
+            this.bridge.getWebView().setWebChromeClient(new BridgeWebChromeClient(this.bridge) {
+                @Override
+                public void onPermissionRequest(final PermissionRequest request) {
+                    runOnUiThread(() -> request.deny());
+                }
+            });
             this.bridge.getWebView().addJavascriptInterface(new Object() {
                 @JavascriptInterface
                 public void speak(String text, float rate, float pitch) {
@@ -257,21 +263,5 @@ public class MainActivity extends BridgeActivity {
             tts.shutdown();
         }
         super.onDestroy();
-    }
-
-    @Override
-    public void onStart() {
-        super.onStart();
-        try {
-            WebView wv = this.bridge != null ? this.bridge.getWebView() : null;
-            if (wv != null) {
-                wv.setWebChromeClient(new WebChromeClient() {
-                    @Override
-                    public void onPermissionRequest(final PermissionRequest request) {
-                        runOnUiThread(() -> request.deny());
-                    }
-                });
-            }
-        } catch (Exception ignored) {}
     }
 }
