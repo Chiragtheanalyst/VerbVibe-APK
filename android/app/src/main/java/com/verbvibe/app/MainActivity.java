@@ -36,6 +36,7 @@ public class MainActivity extends BridgeActivity {
     private volatile String activeUttId = "";
     private String currentLangTag = "en-IN";
 
+    private final Object ttsLock = new Object();
     private volatile String pendingText = null;
     private volatile float pendingRate = 0.85f;
     private volatile float pendingPitch = 1.0f;
@@ -59,17 +60,33 @@ public class MainActivity extends BridgeActivity {
                     }
                 }
                 attachTtsListener();
-                ttsReady = true;
-                ttsFailed = false;
-
-                if (pendingText != null && pendingUttId != null) {
-                    String t = pendingText;
-                    float r = pendingRate;
-                    float p = pendingPitch;
-                    String l = pendingLang;
-                    String id = pendingUttId;
-                    pendingText = null;
-                    pendingUttId = null;
+                String t = null;
+                float r = 0.85f;
+                float p = 1.0f;
+                String l = "en-IN";
+                String id = null;
+                synchronized (ttsLock) {
+                    ttsReady = true;
+                    ttsFailed = false;
+                    if (pendingText != null && pendingUttId != null) {
+                        t = pendingText;
+                        r = pendingRate;
+                        p = pendingPitch;
+                        l = pendingLang;
+                        id = pendingUttId;
+                        pendingText = null;
+                        pendingUttId = null;
+                    }
+                }
+                runOnUiThread(() -> {
+                    if (bridge != null && bridge.getWebView() != null) {
+                        bridge.getWebView().evaluateJavascript(
+                            "window.__onNativeTTSReady && window.__onNativeTTSReady();",
+                            null
+                        );
+                    }
+                });
+                if (t != null && id != null) {
                     speakInternal(t, r, p, l, id);
                 }
             } else if (preferredEngine != null) {
@@ -226,6 +243,11 @@ public class MainActivity extends BridgeActivity {
                 }
 
                 @JavascriptInterface
+                public boolean isReady() {
+                    return ttsReady;
+                }
+
+                @JavascriptInterface
                 public void speakWithLang(String text, float rate, float pitch, String langTag) {
                     if (text == null || text.trim().isEmpty()) return;
                     if (ttsFailed) {
@@ -233,13 +255,15 @@ public class MainActivity extends BridgeActivity {
                         return;
                     }
                     String uttId = "vv_utt_" + uttCounter.incrementAndGet();
-                    if (!ttsReady || tts == null) {
-                        pendingText = text;
-                        pendingRate = rate;
-                        pendingPitch = pitch;
-                        pendingLang = (langTag != null && !langTag.isEmpty()) ? langTag : "en-IN";
-                        pendingUttId = uttId;
-                        return;
+                    synchronized (ttsLock) {
+                        if (!ttsReady || tts == null) {
+                            pendingText = text;
+                            pendingRate = rate;
+                            pendingPitch = pitch;
+                            pendingLang = (langTag != null && !langTag.isEmpty()) ? langTag : "en-IN";
+                            pendingUttId = uttId;
+                            return;
+                        }
                     }
                     speakInternal(text, rate, pitch, langTag, uttId);
                 }
@@ -247,7 +271,10 @@ public class MainActivity extends BridgeActivity {
                 @JavascriptInterface
                 public void stop() {
                     activeUttId = "";
-                    pendingText = null;
+                    synchronized (ttsLock) {
+                        pendingText = null;
+                        pendingUttId = null;
+                    }
                     if (tts != null) {
                         tts.stop();
                     }

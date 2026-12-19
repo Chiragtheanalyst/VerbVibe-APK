@@ -5,7 +5,7 @@
   "server": {
     "androidScheme": "https",
     "allowNavigation": [
-      "*.r2.dev"
+      "*.workers.dev"
     ]
   }
 }

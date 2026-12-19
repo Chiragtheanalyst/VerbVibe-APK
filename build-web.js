@@ -18,17 +18,33 @@ fs.copyFileSync(
 
 let html = fs.readFileSync(htmlPath, 'utf8');
 
-// Swap slow unpkg React & Babel CDN tags for local React files
+// Swap slow unpkg React & Babel CDN tags for local React files (never defer React so inline scripts always see window.React)
 html = html.replace(
-  /<script src="https:\/\/unpkg\.com\/react@18\/umd\/react\.production\.min\.js"><\/script>/,
+  /<script(?:\s+defer)?\s+src="https:\/\/unpkg\.com\/react@18\/umd\/react\.production\.min\.js"><\/script>/,
   '<script src="./vendor/react.production.min.js"></script>'
 );
 html = html.replace(
-  /<script src="https:\/\/unpkg\.com\/react-dom@18\/umd\/react-dom\.production\.min\.js"><\/script>/,
+  /<script(?:\s+defer)?\s+src="https:\/\/unpkg\.com\/react-dom@18\/umd\/react-dom\.production\.min\.js"><\/script>/,
   '<script src="./vendor/react-dom.production.min.js"></script>'
 );
 html = html.replace(
-  /<script src="https:\/\/unpkg\.com\/@babel\/standalone\/babel\.min\.js"><\/script>\s*/g,
+  /<script\s+defer\s+src="\.\/vendor\/react\.production\.min\.js"><\/script>/,
+  '<script src="./vendor/react.production.min.js"></script>'
+);
+html = html.replace(
+  /<script\s+defer\s+src="\.\/vendor\/react-dom\.production\.min\.js"><\/script>/,
+  '<script src="./vendor/react-dom.production.min.js"></script>'
+);
+html = html.replace(
+  /<script(?:\s+defer)?\s+src="https:\/\/unpkg\.com\/@babel\/standalone\/babel\.min\.js"><\/script>\s*/g,
+  ''
+);
+html = html.replace(
+  /<script(?:\s+defer)?\s+src="\.\/vendor\/babel\.min\.js"><\/script>\s*/g,
+  ''
+);
+html = html.replace(
+  /<script(?:\s+defer)?\s+src="\.\/vendor\/lucide\.min\.js"><\/script>\s*/g,
   ''
 );
 
